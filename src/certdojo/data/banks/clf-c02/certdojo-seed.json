@@ -1,0 +1,1723 @@
+{
+  "schema": 1,
+  "cert": "clf-c02",
+  "name": "certdojo-seed",
+  "description": "First-party questions written by certdojo contributors against the official CLF-C02 exam guide task statements.",
+  "source": {
+    "name": "certdojo-seed",
+    "url": "https://github.com/certdojo/certdojo",
+    "license": "MIT",
+    "attribution": "certdojo contributors — MIT License"
+  },
+  "questions": [
+    {
+      "id": "seed-clf-c02-d1-001",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.1",
+      "type": "single",
+      "stem": "A startup replaces a data centre purchase with hourly EC2 usage. Which cloud value proposition does this best illustrate?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Trading capital expense for variable expense"
+        },
+        {
+          "key": "B",
+          "text": "Increasing undifferentiated heavy lifting"
+        },
+        {
+          "key": "C",
+          "text": "Guaranteeing a fixed monthly bill"
+        },
+        {
+          "key": "D",
+          "text": "Removing the need for any security controls"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Paying only for the capacity you consume converts a large up-front capital expense (CapEx) into a variable operating expense (OpEx). Undifferentiated heavy lifting is what the cloud removes, not adds; bills vary with usage rather than being fixed; and the customer keeps security responsibilities under the shared responsibility model.",
+      "references": [
+        "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/six-advantages-of-cloud-computing.html"
+      ],
+      "tags": [
+        "cloud-value"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-002",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.1",
+      "type": "multi",
+      "stem": "Which two outcomes are direct benefits of the AWS Cloud's global reach? (Choose TWO)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Deploying to additional Regions in minutes rather than months"
+        },
+        {
+          "key": "B",
+          "text": "Lower latency for users by serving them from nearby infrastructure"
+        },
+        {
+          "key": "C",
+          "text": "Automatic elimination of all data residency obligations"
+        },
+        {
+          "key": "D",
+          "text": "A single global endpoint for every AWS service"
+        },
+        {
+          "key": "E",
+          "text": "Guaranteed identical pricing in every Region"
+        }
+      ],
+      "answer_keys": [
+        "A",
+        "B"
+      ],
+      "explanation": "Global reach means new Regions can be brought online quickly and users can be served from infrastructure close to them, cutting latency. Data residency obligations remain the customer's to meet, most services are Regional rather than global, and pricing differs between Regions.",
+      "references": [],
+      "tags": [
+        "global-infrastructure"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-003",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.2",
+      "type": "single",
+      "stem": "An application automatically adds instances during a traffic spike and removes them afterwards. Which design principle is being applied?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Elasticity"
+        },
+        {
+          "key": "B",
+          "text": "Vertical scaling"
+        },
+        {
+          "key": "C",
+          "text": "Colocation"
+        },
+        {
+          "key": "D",
+          "text": "Manual capacity planning"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Elasticity is acquiring resources as demand rises and releasing them as it falls. Vertical scaling means resizing a single instance; colocation is a data-centre model; manual capacity planning is what elasticity replaces.",
+      "references": [],
+      "tags": [
+        "well-architected",
+        "elasticity"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-004",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.2",
+      "type": "single",
+      "stem": "Which AWS Well-Architected Framework pillar is most concerned with running and monitoring systems to deliver business value and continually improving processes?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Operational excellence"
+        },
+        {
+          "key": "B",
+          "text": "Performance efficiency"
+        },
+        {
+          "key": "C",
+          "text": "Cost optimization"
+        },
+        {
+          "key": "D",
+          "text": "Sustainability"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Operational excellence covers running, monitoring and improving systems and procedures. Performance efficiency is about using resources efficiently as demand changes, cost optimization about avoiding unnecessary spend, and sustainability about minimising environmental impact.",
+      "references": [
+        "https://docs.aws.amazon.com/wellarchitected/latest/framework/welcome.html"
+      ],
+      "tags": [
+        "well-architected"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-005",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.3",
+      "type": "single",
+      "stem": "A company moves an application to EC2 with no code changes at all. Which migration strategy is this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Rehost (lift and shift)"
+        },
+        {
+          "key": "B",
+          "text": "Replatform"
+        },
+        {
+          "key": "C",
+          "text": "Refactor"
+        },
+        {
+          "key": "D",
+          "text": "Retire"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Rehosting moves a workload as-is onto cloud infrastructure. Replatforming makes small optimisations such as switching to a managed database, refactoring rewrites the application, and retiring decommissions it.",
+      "references": [],
+      "tags": [
+        "migration"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-006",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.3",
+      "type": "single",
+      "stem": "Which perspective of the AWS Cloud Adoption Framework focuses on aligning cloud investment to business outcomes?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Business"
+        },
+        {
+          "key": "B",
+          "text": "Platform"
+        },
+        {
+          "key": "C",
+          "text": "Operations"
+        },
+        {
+          "key": "D",
+          "text": "Security"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "The CAF Business perspective connects cloud initiatives to measurable business results. Platform covers architecture and infrastructure, Operations covers running workloads, and Security covers risk and compliance.",
+      "references": [
+        "https://docs.aws.amazon.com/whitepapers/latest/overview-aws-cloud-adoption-framework/welcome.html"
+      ],
+      "tags": [
+        "caf"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-007",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.4",
+      "type": "single",
+      "stem": "Which statement correctly describes an AWS Availability Zone?",
+      "options": [
+        {
+          "key": "A",
+          "text": "One or more discrete data centres with redundant power, networking and connectivity within a Region"
+        },
+        {
+          "key": "B",
+          "text": "A single physical server rack shared by multiple Regions"
+        },
+        {
+          "key": "C",
+          "text": "A global caching location used only by Amazon CloudFront"
+        },
+        {
+          "key": "D",
+          "text": "A logical account boundary used for consolidated billing"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "An Availability Zone is one or more discrete data centres inside a Region, isolated from failures in other AZs but joined by low-latency links. Edge locations serve CloudFront, and account boundaries are an organisational concept, not an infrastructure one.",
+      "references": [
+        "https://docs.aws.amazon.com/whitepapers/latest/aws-overview/global-infrastructure.html"
+      ],
+      "tags": [
+        "global-infrastructure"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-008",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.4",
+      "type": "single",
+      "stem": "An architecture spreads instances across three Availability Zones behind a load balancer. Which characteristic is this primarily improving?",
+      "options": [
+        {
+          "key": "A",
+          "text": "High availability"
+        },
+        {
+          "key": "B",
+          "text": "Data residency"
+        },
+        {
+          "key": "C",
+          "text": "Licence compliance"
+        },
+        {
+          "key": "D",
+          "text": "Instance purchase discount"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Spreading workloads across AZs keeps the application serving traffic when one zone fails, which is high availability. It does not by itself change residency, licensing or pricing.",
+      "references": [],
+      "tags": [
+        "high-availability"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-009",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.1",
+      "type": "single",
+      "stem": "Which cloud computing model gives the customer the most control over the guest operating system?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Infrastructure as a service (IaaS)"
+        },
+        {
+          "key": "B",
+          "text": "Platform as a service (PaaS)"
+        },
+        {
+          "key": "C",
+          "text": "Software as a service (SaaS)"
+        },
+        {
+          "key": "D",
+          "text": "Function as a service (FaaS)"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "IaaS exposes compute, storage and networking, leaving the guest OS to the customer. PaaS and FaaS abstract the OS away, and SaaS delivers a finished application.",
+      "references": [],
+      "tags": [
+        "service-models"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d1-010",
+      "cert": "clf-c02",
+      "domain": 1,
+      "task_statement": "1.2",
+      "type": "multi",
+      "stem": "Which two are advantages of designing for loose coupling between application components? (Choose TWO)",
+      "options": [
+        {
+          "key": "A",
+          "text": "A failure in one component is less likely to cascade"
+        },
+        {
+          "key": "B",
+          "text": "Components can be scaled independently"
+        },
+        {
+          "key": "C",
+          "text": "It removes the need for monitoring"
+        },
+        {
+          "key": "D",
+          "text": "It guarantees lower cost in every case"
+        },
+        {
+          "key": "E",
+          "text": "It eliminates network latency between components"
+        }
+      ],
+      "answer_keys": [
+        "A",
+        "B"
+      ],
+      "explanation": "Loose coupling isolates failures and lets each component scale on its own schedule. Monitoring is still required, cost depends on the design, and adding a queue or load balancer between components does not remove latency.",
+      "references": [],
+      "tags": [
+        "well-architected"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-001",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.1",
+      "type": "single",
+      "stem": "Under the AWS shared responsibility model, which task belongs to the customer for an Amazon EC2 workload?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Patching the guest operating system"
+        },
+        {
+          "key": "B",
+          "text": "Replacing failed physical disks"
+        },
+        {
+          "key": "C",
+          "text": "Securing the hypervisor"
+        },
+        {
+          "key": "D",
+          "text": "Maintaining physical access controls at the data centre"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "AWS is responsible for security *of* the cloud — hardware, hypervisor and facilities. The customer is responsible for security *in* the cloud, which for EC2 includes guest OS patching, firewall rules and application security.",
+      "references": [
+        "https://aws.amazon.com/compliance/shared-responsibility-model/"
+      ],
+      "tags": [
+        "shared-responsibility"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-002",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.1",
+      "type": "single",
+      "stem": "For Amazon S3, which security responsibility remains with the customer?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Configuring bucket policies and access controls"
+        },
+        {
+          "key": "B",
+          "text": "Patching the storage servers"
+        },
+        {
+          "key": "C",
+          "text": "Encrypting data at rest at the disk level in AWS facilities"
+        },
+        {
+          "key": "D",
+          "text": "Maintaining the S3 service software"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "S3 is a managed service, so AWS operates the underlying infrastructure and software. Deciding who may read or write objects — bucket policies, IAM, Block Public Access — is the customer's job.",
+      "references": [],
+      "tags": [
+        "shared-responsibility",
+        "s3"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-003",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.2",
+      "type": "single",
+      "stem": "Which practice best follows the principle of least privilege?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Granting an IAM role only the specific actions it needs on the specific resources it uses"
+        },
+        {
+          "key": "B",
+          "text": "Attaching AdministratorAccess to every role for convenience"
+        },
+        {
+          "key": "C",
+          "text": "Sharing the root user credentials with the operations team"
+        },
+        {
+          "key": "D",
+          "text": "Creating one IAM user shared by the whole department"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Least privilege means granting only the permissions required for the task. Broad administrator access, shared root credentials and shared user accounts all violate it and destroy individual accountability.",
+      "references": [],
+      "tags": [
+        "iam",
+        "least-privilege"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-004",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.2",
+      "type": "multi",
+      "stem": "Which two actions are AWS best practice for protecting the account root user? (Choose TWO)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enable multi-factor authentication on the root user"
+        },
+        {
+          "key": "B",
+          "text": "Use the root user only for tasks that require it and create IAM identities for daily work"
+        },
+        {
+          "key": "C",
+          "text": "Create long-lived root access keys for automation"
+        },
+        {
+          "key": "D",
+          "text": "Share the root password with a second administrator as a backup"
+        },
+        {
+          "key": "E",
+          "text": "Disable CloudTrail so root activity is not recorded"
+        }
+      ],
+      "answer_keys": [
+        "A",
+        "B"
+      ],
+      "explanation": "The root user should be protected with MFA and used only for the few tasks that require it; everything else should use IAM identities. Root access keys should not exist, credentials should never be shared, and CloudTrail should stay enabled precisely so privileged activity is recorded.",
+      "references": [],
+      "tags": [
+        "iam",
+        "root"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-005",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.3",
+      "type": "single",
+      "stem": "Where can a customer download AWS SOC and ISO compliance reports on demand?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Artifact"
+        },
+        {
+          "key": "B",
+          "text": "AWS Trusted Advisor"
+        },
+        {
+          "key": "C",
+          "text": "Amazon Inspector"
+        },
+        {
+          "key": "D",
+          "text": "AWS Config"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "AWS Artifact is the self-service portal for AWS audit artefacts and agreements. Trusted Advisor gives best-practice checks, Inspector scans workloads for vulnerabilities, and Config records resource configuration changes.",
+      "references": [
+        "https://aws.amazon.com/artifact/"
+      ],
+      "tags": [
+        "compliance",
+        "artifact"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-006",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.3",
+      "type": "single",
+      "stem": "A security team needs a record of every API call made in the account, including who made it and from which IP address. Which service provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS CloudTrail"
+        },
+        {
+          "key": "B",
+          "text": "Amazon CloudWatch Logs"
+        },
+        {
+          "key": "C",
+          "text": "AWS Config"
+        },
+        {
+          "key": "D",
+          "text": "Amazon Macie"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "CloudTrail records API activity — the identity, time, source IP and parameters. CloudWatch Logs stores application and system logs, Config tracks configuration state, and Macie discovers sensitive data in S3.",
+      "references": [],
+      "tags": [
+        "cloudtrail",
+        "audit"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-007",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.4",
+      "type": "single",
+      "stem": "Which service continuously analyses account and network activity to detect threats such as compromised credentials or crypto-mining?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon GuardDuty"
+        },
+        {
+          "key": "B",
+          "text": "AWS Shield"
+        },
+        {
+          "key": "C",
+          "text": "AWS WAF"
+        },
+        {
+          "key": "D",
+          "text": "AWS KMS"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "GuardDuty is a managed threat-detection service that analyses CloudTrail, VPC Flow Logs and DNS logs. Shield defends against DDoS, WAF filters web requests, and KMS manages encryption keys.",
+      "references": [],
+      "tags": [
+        "guardduty",
+        "threat-detection"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-008",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.4",
+      "type": "single",
+      "stem": "Which AWS service provides managed protection against DDoS attacks, with an advanced tier that adds 24/7 response support and cost protection?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Shield"
+        },
+        {
+          "key": "B",
+          "text": "AWS WAF"
+        },
+        {
+          "key": "C",
+          "text": "Amazon Inspector"
+        },
+        {
+          "key": "D",
+          "text": "AWS Firewall Manager"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "AWS Shield Standard is enabled for all customers, and Shield Advanced adds the response team, cost protection and richer visibility. WAF filters application-layer requests, Inspector assesses vulnerabilities, and Firewall Manager centrally administers rules.",
+      "references": [],
+      "tags": [
+        "shield",
+        "ddos"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-009",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.2",
+      "type": "single",
+      "stem": "Which statement about IAM roles is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A role supplies temporary credentials and can be assumed by a service, user or application"
+        },
+        {
+          "key": "B",
+          "text": "A role must have a permanent password"
+        },
+        {
+          "key": "C",
+          "text": "A role can only be attached to a single EC2 instance for its lifetime"
+        },
+        {
+          "key": "D",
+          "text": "A role stores long-lived access keys inside the instance metadata"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Roles deliver temporary, automatically rotated credentials to whoever assumes them, which is why they are preferred over embedding access keys. Roles have no password, can be used by many principals, and never require long-lived keys.",
+      "references": [],
+      "tags": [
+        "iam",
+        "roles"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d2-010",
+      "cert": "clf-c02",
+      "domain": 2,
+      "task_statement": "2.4",
+      "type": "single",
+      "stem": "A company must store and rotate database credentials without hard-coding them in application source. Which service is designed for this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Secrets Manager"
+        },
+        {
+          "key": "B",
+          "text": "AWS Systems Manager Session Manager"
+        },
+        {
+          "key": "C",
+          "text": "Amazon S3 with server-side encryption"
+        },
+        {
+          "key": "D",
+          "text": "AWS Certificate Manager"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Secrets Manager stores secrets, controls access to them with IAM, and can rotate them automatically. Session Manager provides shell access, S3 is object storage, and ACM issues and manages TLS certificates.",
+      "references": [],
+      "tags": [
+        "secrets-manager"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-001",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.1",
+      "type": "single",
+      "stem": "Which option lets an administrator provision AWS resources from a scripted, repeatable template?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS CloudFormation"
+        },
+        {
+          "key": "B",
+          "text": "AWS Management Console"
+        },
+        {
+          "key": "C",
+          "text": "AWS Cost Explorer"
+        },
+        {
+          "key": "D",
+          "text": "Amazon QuickSight"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "CloudFormation provisions infrastructure from declarative templates, making deployments repeatable. The console is interactive, Cost Explorer analyses spend, and QuickSight is a business-intelligence service.",
+      "references": [],
+      "tags": [
+        "cloudformation",
+        "iac"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-002",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.2",
+      "type": "single",
+      "stem": "Which storage service is best suited to a shared file system that multiple Linux EC2 instances mount at the same time?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon EFS"
+        },
+        {
+          "key": "B",
+          "text": "Amazon EBS"
+        },
+        {
+          "key": "C",
+          "text": "Amazon S3 Glacier Deep Archive"
+        },
+        {
+          "key": "D",
+          "text": "AWS Snowball"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "EFS is an elastic NFS file system that many instances can mount concurrently. An EBS volume attaches to instances in one AZ and is not a general shared file system, Glacier Deep Archive is long-term archival object storage, and Snowball is for bulk offline transfer.",
+      "references": [],
+      "tags": [
+        "efs",
+        "storage"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-003",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.2",
+      "type": "single",
+      "stem": "A workload must store objects that are accessed once or twice a year and can tolerate hours of retrieval time, at the lowest possible storage cost. Which S3 storage class fits best?",
+      "options": [
+        {
+          "key": "A",
+          "text": "S3 Glacier Deep Archive"
+        },
+        {
+          "key": "B",
+          "text": "S3 Standard"
+        },
+        {
+          "key": "C",
+          "text": "S3 Standard-Infrequent Access"
+        },
+        {
+          "key": "D",
+          "text": "S3 Intelligent-Tiering"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Glacier Deep Archive is the lowest-cost class and is designed for data retrieved once or twice a year with retrieval measured in hours. Standard and Standard-IA cost more for rarely read data, and Intelligent-Tiering adds monitoring charges for a predictable pattern.",
+      "references": [],
+      "tags": [
+        "s3",
+        "storage-classes"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-004",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.3",
+      "type": "single",
+      "stem": "Which service runs code without the customer provisioning or managing servers, billing only for compute time consumed?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Lambda"
+        },
+        {
+          "key": "B",
+          "text": "Amazon EC2"
+        },
+        {
+          "key": "C",
+          "text": "Amazon Lightsail"
+        },
+        {
+          "key": "D",
+          "text": "AWS Batch on EC2"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Lambda is a serverless compute service billed per request and duration. EC2, Lightsail and Batch on EC2 all involve instances the customer selects and pays for while they run.",
+      "references": [],
+      "tags": [
+        "lambda",
+        "serverless"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-005",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.3",
+      "type": "multi",
+      "stem": "Which two are valid ways to interact with AWS services programmatically? (Choose TWO)",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Command Line Interface (AWS CLI)"
+        },
+        {
+          "key": "B",
+          "text": "AWS SDKs for languages such as Python or Java"
+        },
+        {
+          "key": "C",
+          "text": "AWS Personal Health Dashboard"
+        },
+        {
+          "key": "D",
+          "text": "AWS Pricing Calculator"
+        },
+        {
+          "key": "E",
+          "text": "AWS Well-Architected Tool"
+        }
+      ],
+      "answer_keys": [
+        "A",
+        "B"
+      ],
+      "explanation": "The CLI and the language SDKs both call the AWS APIs programmatically. The Personal Health Dashboard reports service events, the Pricing Calculator estimates cost, and the Well-Architected Tool reviews workloads — none of them is a general programmatic interface.",
+      "references": [],
+      "tags": [
+        "cli",
+        "sdk"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-006",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.4",
+      "type": "single",
+      "stem": "Which service delivers content from edge locations to reduce latency for globally distributed users?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon CloudFront"
+        },
+        {
+          "key": "B",
+          "text": "Amazon Route 53"
+        },
+        {
+          "key": "C",
+          "text": "AWS Direct Connect"
+        },
+        {
+          "key": "D",
+          "text": "Amazon VPC"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "CloudFront is the AWS content delivery network, caching content at edge locations near users. Route 53 is DNS, Direct Connect is a dedicated network link to AWS, and VPC is the customer's private network.",
+      "references": [],
+      "tags": [
+        "cloudfront",
+        "networking"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-007",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.4",
+      "type": "single",
+      "stem": "A company needs a dedicated, private network connection from its data centre to AWS that does not traverse the public internet. Which service provides this?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Direct Connect"
+        },
+        {
+          "key": "B",
+          "text": "AWS Site-to-Site VPN over the internet"
+        },
+        {
+          "key": "C",
+          "text": "Amazon CloudFront"
+        },
+        {
+          "key": "D",
+          "text": "AWS Global Accelerator"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Direct Connect provides a dedicated physical link between the customer's premises and AWS. A Site-to-Site VPN is encrypted but still runs over the public internet, CloudFront caches content, and Global Accelerator improves routing to applications.",
+      "references": [],
+      "tags": [
+        "direct-connect",
+        "networking"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-008",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.2",
+      "type": "single",
+      "stem": "Which AWS database service is a fully managed NoSQL key-value store offering single-digit millisecond latency at any scale?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon DynamoDB"
+        },
+        {
+          "key": "B",
+          "text": "Amazon RDS for PostgreSQL"
+        },
+        {
+          "key": "C",
+          "text": "Amazon Redshift"
+        },
+        {
+          "key": "D",
+          "text": "Amazon Neptune"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "DynamoDB is the managed NoSQL key-value and document database. RDS runs relational engines, Redshift is a data warehouse, and Neptune is a graph database.",
+      "references": [],
+      "tags": [
+        "dynamodb",
+        "databases"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-009",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.3",
+      "type": "single",
+      "stem": "Which service decouples application components by holding messages until a consumer processes them?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon SQS"
+        },
+        {
+          "key": "B",
+          "text": "Amazon SNS"
+        },
+        {
+          "key": "C",
+          "text": "AWS Lambda"
+        },
+        {
+          "key": "D",
+          "text": "Amazon EventBridge"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "SQS is a managed message queue that stores messages until a consumer retrieves and deletes them. SNS is publish/subscribe fan-out, Lambda runs code, and EventBridge routes events between services.",
+      "references": [],
+      "tags": [
+        "sqs",
+        "integration"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d3-010",
+      "cert": "clf-c02",
+      "domain": 3,
+      "task_statement": "3.4",
+      "type": "single",
+      "stem": "Which service automatically adjusts the number of EC2 instances in a group to match demand?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Amazon EC2 Auto Scaling"
+        },
+        {
+          "key": "B",
+          "text": "Elastic Load Balancing"
+        },
+        {
+          "key": "C",
+          "text": "AWS Auto Scaling Groups of Lambda functions"
+        },
+        {
+          "key": "D",
+          "text": "Amazon Elastic Container Registry"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "EC2 Auto Scaling adds and removes instances against a policy or schedule. Elastic Load Balancing distributes traffic but does not change capacity, Lambda scales automatically without groups, and ECR stores container images.",
+      "references": [],
+      "tags": [
+        "auto-scaling",
+        "ec2"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-001",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.1",
+      "type": "multi",
+      "stem": "Which two benefits does consolidated billing in AWS Organizations provide? (Choose TWO)",
+      "options": [
+        {
+          "key": "A",
+          "text": "A single bill covering all member accounts"
+        },
+        {
+          "key": "B",
+          "text": "Combined usage across accounts that can reach volume discount tiers sooner"
+        },
+        {
+          "key": "C",
+          "text": "Automatic deletion of unused resources in member accounts"
+        },
+        {
+          "key": "D",
+          "text": "Free data transfer between all AWS Regions"
+        },
+        {
+          "key": "E",
+          "text": "Removal of the need for IAM in member accounts"
+        }
+      ],
+      "answer_keys": [
+        "A",
+        "B"
+      ],
+      "explanation": "Consolidated billing produces one bill and aggregates usage so tiered pricing and Reserved Instance or Savings Plan benefits apply across the organisation. It does not delete resources, make cross-Region transfer free, or replace IAM.",
+      "references": [],
+      "tags": [
+        "organizations",
+        "billing"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-002",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.1",
+      "type": "single",
+      "stem": "A workload runs steadily for three years and the company wants the deepest discount on compute in exchange for a usage commitment. Which purchase option fits best?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Compute Savings Plans or Reserved Instances with a three-year term"
+        },
+        {
+          "key": "B",
+          "text": "On-Demand Instances"
+        },
+        {
+          "key": "C",
+          "text": "Spot Instances"
+        },
+        {
+          "key": "D",
+          "text": "Dedicated Hosts billed On-Demand"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Committing to consistent usage for one or three years through Savings Plans or Reserved Instances gives the largest discount. On-Demand carries no commitment and no discount, Spot suits interruptible work, and On-Demand Dedicated Hosts are the most expensive option.",
+      "references": [],
+      "tags": [
+        "pricing",
+        "savings-plans"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-003",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.1",
+      "type": "single",
+      "stem": "Which workload is the best fit for Amazon EC2 Spot Instances?",
+      "options": [
+        {
+          "key": "A",
+          "text": "A fault-tolerant batch rendering job that can be interrupted and resumed"
+        },
+        {
+          "key": "B",
+          "text": "A production database that must never lose its instance"
+        },
+        {
+          "key": "C",
+          "text": "A licence server that must run continuously on fixed hardware"
+        },
+        {
+          "key": "D",
+          "text": "A payment gateway with a strict uptime commitment"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Spot Instances use spare capacity at a steep discount but can be reclaimed with two minutes' notice, which suits interruptible, fault-tolerant work. The other workloads cannot tolerate reclamation.",
+      "references": [],
+      "tags": [
+        "pricing",
+        "spot"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-004",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.2",
+      "type": "single",
+      "stem": "Which tool is designed to visualise and analyse historical AWS spend and forecast future cost?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Cost Explorer"
+        },
+        {
+          "key": "B",
+          "text": "AWS Pricing Calculator"
+        },
+        {
+          "key": "C",
+          "text": "AWS Budgets alerts only"
+        },
+        {
+          "key": "D",
+          "text": "AWS Trusted Advisor"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Cost Explorer charts historical usage and cost and produces forecasts. The Pricing Calculator estimates the cost of a design before you build it, Budgets alerts on thresholds, and Trusted Advisor gives best-practice checks including some cost ones.",
+      "references": [],
+      "tags": [
+        "cost-explorer"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-005",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.2",
+      "type": "single",
+      "stem": "A finance team wants an email alert when monthly spend is forecast to exceed a set threshold. Which service should they use?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Budgets"
+        },
+        {
+          "key": "B",
+          "text": "AWS Cost and Usage Report"
+        },
+        {
+          "key": "C",
+          "text": "AWS Artifact"
+        },
+        {
+          "key": "D",
+          "text": "Amazon CloudWatch Logs Insights"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "AWS Budgets tracks cost and usage against thresholds and sends alerts, including on forecast spend. The Cost and Usage Report is a detailed data export, Artifact serves compliance documents, and Logs Insights queries log data.",
+      "references": [],
+      "tags": [
+        "budgets"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-006",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.2",
+      "type": "single",
+      "stem": "What is the primary purpose of cost allocation tags?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Attributing AWS costs to teams, projects or environments in billing reports"
+        },
+        {
+          "key": "B",
+          "text": "Encrypting billing data at rest"
+        },
+        {
+          "key": "C",
+          "text": "Granting IAM permissions to billing users"
+        },
+        {
+          "key": "D",
+          "text": "Reserving capacity in an Availability Zone"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Cost allocation tags let you break the bill down by dimensions that matter to the business, such as project or cost centre. They do not encrypt data, grant permissions or reserve capacity.",
+      "references": [],
+      "tags": [
+        "tagging",
+        "billing"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-007",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.3",
+      "type": "single",
+      "stem": "Which AWS Support plan is the least expensive one that includes a designated Technical Account Manager?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Enterprise Support"
+        },
+        {
+          "key": "B",
+          "text": "Business Support"
+        },
+        {
+          "key": "C",
+          "text": "Developer Support"
+        },
+        {
+          "key": "D",
+          "text": "Basic Support"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "A designated Technical Account Manager comes with Enterprise Support. Business Support provides 24/7 technical support without a TAM, Developer Support offers business-hours guidance, and Basic Support is limited to account and billing help.",
+      "references": [
+        "https://aws.amazon.com/premiumsupport/plans/"
+      ],
+      "tags": [
+        "support-plans"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-008",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.3",
+      "type": "multi",
+      "stem": "Which two capabilities are available to every AWS customer at no additional charge, regardless of Support plan? (Choose TWO)",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS documentation, whitepapers and support forums"
+        },
+        {
+          "key": "B",
+          "text": "A core set of AWS Trusted Advisor checks"
+        },
+        {
+          "key": "C",
+          "text": "24/7 access to a designated Technical Account Manager"
+        },
+        {
+          "key": "D",
+          "text": "Unlimited technical support cases with a 15-minute response time"
+        },
+        {
+          "key": "E",
+          "text": "AWS Incident Detection and Response"
+        }
+      ],
+      "answer_keys": [
+        "A",
+        "B"
+      ],
+      "explanation": "Every customer gets the public documentation and forums plus the core Trusted Advisor checks. A designated TAM, 15-minute critical response and Incident Detection and Response are Enterprise-tier offerings.",
+      "references": [],
+      "tags": [
+        "support-plans",
+        "trusted-advisor"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-009",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.2",
+      "type": "single",
+      "stem": "Which service gives recommendations across cost optimization, performance, security, fault tolerance and service limits?",
+      "options": [
+        {
+          "key": "A",
+          "text": "AWS Trusted Advisor"
+        },
+        {
+          "key": "B",
+          "text": "AWS Config"
+        },
+        {
+          "key": "C",
+          "text": "Amazon Inspector"
+        },
+        {
+          "key": "D",
+          "text": "AWS Systems Manager"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "Trusted Advisor inspects the account and recommends improvements in five categories. Config records configuration state, Inspector scans for vulnerabilities, and Systems Manager operates and manages resources.",
+      "references": [],
+      "tags": [
+        "trusted-advisor"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    },
+    {
+      "id": "seed-clf-c02-d4-010",
+      "cert": "clf-c02",
+      "domain": 4,
+      "task_statement": "4.1",
+      "type": "single",
+      "stem": "Which statement about the AWS free tier is correct?",
+      "options": [
+        {
+          "key": "A",
+          "text": "It combines always-free offers, 12-month free offers for new accounts, and short-term trials"
+        },
+        {
+          "key": "B",
+          "text": "It makes all AWS services free for the first 12 months"
+        },
+        {
+          "key": "C",
+          "text": "It applies only to Amazon EC2"
+        },
+        {
+          "key": "D",
+          "text": "It requires an Enterprise Support plan"
+        }
+      ],
+      "answer_keys": [
+        "A"
+      ],
+      "explanation": "The free tier has three kinds of offer: always free, free for 12 months from account creation, and time-limited trials. It does not cover every service, is not EC2-only, and needs no support plan.",
+      "references": [],
+      "tags": [
+        "free-tier",
+        "pricing"
+      ],
+      "shuffle_options": true,
+      "source": {
+        "name": "certdojo-seed",
+        "url": "https://github.com/certdojo/certdojo",
+        "license": "MIT",
+        "attribution": "certdojo contributors — MIT License"
+      }
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+# certdojo tier profiles
+#
+# This file is DATA, not code. The tuner maps detected hardware to a tier, then reads the
+# tier's entry here to decide which TTS engine/model and which tutor model to ask for.
+# Swapping in a better model is an edit here — nothing in the codebase branches on model names.
+#
+# Override any of this by copying the file to ~/.config/certdojo/profiles.toml and editing it;
+# user values are merged over these defaults key by key.
+#
+# Model names are DEFAULTS as of August 2026. Check what benchmarks best today and change them.
+
+[meta]
+version = 1
+updated = "2026-08-29"
+
+# ---------------------------------------------------------------- thresholds
+# How detected hardware maps onto a tier. First rule that matches wins, top to bottom.
+[[thresholds]]
+tier = "high"
+min_vram_gb = 12.0
+
+[[thresholds]]
+tier = "high"
+min_physical_cores = 12
+min_ram_gb = 32.0
+
+[[thresholds]]
+tier = "mid"
+min_vram_gb = 6.0
+
+[[thresholds]]
+tier = "mid"
+min_physical_cores = 6
+min_ram_gb = 12.0
+
+[[thresholds]]
+tier = "low"
+
+# ------------------------------------------------------------------- tiers
+#
+# tutor_models is an ordered preference list, best first. `size_gb` is the real download size
+# from the Ollama library (checked 2026-08-29) and is what the tuner uses to rule out models
+# that will not fit — a model larger than your usable VRAM gets skipped automatically, so it
+# is safe to list ambitious options here.
+#
+# Plain strings still work if you do not care about sizing:  tutor_models = ["qwen3:14b"]
+
+[tiers.low]
+description = "Old laptop, small VM, or Gaming Mode on a modest machine. Voice stays snappy; tutor is optional."
+tts_engine = "kokoro"
+tts_model = "kokoro-v1.0-int8"
+tts_device = "cpu"
+tts_threads = 2
+tts_prefetch = 1
+tts_read_options = true
+tts_read_explanations = false
+tutor_enabled = false
+tutor_max_tokens = 400
+notes = "TTS-only by default. Turn the tutor on explicitly if you have a server elsewhere."
+
+[[tiers.low.tutor_models]]
+name = "phi4-mini"
+size_gb = 2.5
+note = "3.8B, the most capable thing that stays comfortable on CPU"
+
+[[tiers.low.tutor_models]]
+name = "qwen3:1.7b"
+size_gb = 1.4
+note = "very small; terse but usable explanations"
+
+[[tiers.low.tutor_models]]
+name = "gemma4:e2b-it-qat"
+size_gb = 4.3
+note = "quantization-aware Gemma 4 E2B"
+
+[tiers.mid]
+description = "Modern 6-12 core desktop or a 6-8 GB GPU. Full-quality voice on CPU, small tutor."
+tts_engine = "kokoro"
+tts_model = "kokoro-v1.0"
+tts_device = "cpu"
+tts_threads = 4
+tts_prefetch = 2
+tts_read_options = true
+tts_read_explanations = false
+tutor_enabled = true
+tutor_max_tokens = 700
+
+[[tiers.mid.tutor_models]]
+name = "qwen3.5:4b"
+size_gb = 3.4
+note = "current small Qwen; the best quality-per-GB at this size"
+
+[[tiers.mid.tutor_models]]
+name = "qwen3:8b"
+size_gb = 5.2
+note = "a step up if you have the room"
+
+[[tiers.mid.tutor_models]]
+name = "gemma4:e2b"
+size_gb = 7.2
+note = "Gemma 4 small"
+
+[[tiers.mid.tutor_models]]
+name = "phi4-mini"
+size_gb = 2.5
+note = "fallback for tight memory"
+
+[tiers.high]
+description = "12+ cores or a 12 GB+ GPU. GPU voice where available, an 8B-class tutor with room for personality."
+tts_engine = "kokoro"
+tts_model = "kokoro-v1.0"
+tts_device = "auto"
+tts_threads = 8
+tts_prefetch = 3
+tts_read_options = true
+tts_read_explanations = true
+tutor_enabled = true
+tutor_max_tokens = 900
+
+[[tiers.high.tutor_models]]
+name = "qwen3:14b"
+size_gb = 9.3
+note = "the sweet spot on a 16 GB card: strong, with room left for context and voice"
+
+[[tiers.high.tutor_models]]
+name = "gpt-oss"
+size_gb = 14.0
+note = "20B; the best quality that fits 16 GB, but leaves little headroom"
+
+[[tiers.high.tutor_models]]
+name = "gemma4:12b"
+size_gb = 7.6
+note = "lighter alternative, good multilingual"
+
+[[tiers.high.tutor_models]]
+name = "qwen3.5:27b"
+size_gb = 17.0
+note = "needs 20 GB+; listed for bigger cards and skipped automatically below that"
+
+[[tiers.high.tutor_models]]
+name = "qwen3:8b"
+size_gb = 5.2
+note = "safe fallback"
+
+# --------------------------------------------------------------- gaming mode
+# Gaming Mode assumes something heavy (a game) already owns the machine: it drops one tier
+# and reserves headroom so certdojo never fights the foreground application for cores or VRAM.
+[gaming]
+tier_shift = -1
+reserve_physical_cores = 4
+reserve_ram_gb = 8.0
+reserve_vram_gb = 6.0
+force_cpu_tts = true
+max_tts_threads = 2

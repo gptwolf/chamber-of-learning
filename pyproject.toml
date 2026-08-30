@@ -1,0 +1,114 @@
+[project]
+name = "certdojo"
+version = "0.1.0"
+description = "Offline-first terminal trainer for AWS certification exams, with optional local neural TTS and a local LLM tutor."
+readme = "README.md"
+requires-python = ">=3.10,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "certdojo contributors" }]
+keywords = ["aws", "certification", "clf-c02", "cli", "tui", "quiz", "tts", "spaced-repetition"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Education",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Education :: Testing",
+]
+
+dependencies = [
+  "typer>=0.15",
+  "rich>=13.9",
+  "textual>=1.0",
+  "pydantic>=2.9",
+  "platformdirs>=4.3",
+  "httpx>=0.28",
+  "fsrs>=5.0",
+]
+
+[project.optional-dependencies]
+# Local neural TTS on CPU: Kokoro via onnxruntime. The default voice stack.
+voice = [
+  "kokoro-onnx>=0.4",
+  "onnxruntime>=1.20",
+  "numpy>=1.26",
+  "sounddevice>=0.5",
+  "soundfile>=0.12",
+]
+# Same, but with the CUDA execution provider. Never install alongside `voice`:
+# onnxruntime and onnxruntime-gpu must not coexist in one environment.
+voice-gpu = [
+  "kokoro-onnx>=0.4",
+  "onnxruntime-gpu>=1.20",
+  "numpy>=1.26",
+  "sounddevice>=0.5",
+  "soundfile>=0.12",
+]
+# Self-contained alternative: sherpa-onnx bundles its own runtime and lexicons, so it needs
+# no espeak-ng system package. Best choice on Windows or locked-down machines.
+voice-sherpa = [
+  "sherpa-onnx>=1.10",
+  "numpy>=1.26",
+  "sounddevice>=0.5",
+  "soundfile>=0.12",
+]
+# Richer hardware probing for the tuner (optional; falls back to nvidia-smi / os).
+tune = [
+  "psutil>=6.0",
+  "nvidia-ml-py>=12.560",
+]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "pytest-cov>=6.0",
+  "ruff>=0.8",
+  "mypy>=1.13",
+]
+
+[project.urls]
+Homepage = "https://github.com/certdojo/certdojo"
+Issues = "https://github.com/certdojo/certdojo/issues"
+
+[project.scripts]
+certdojo = "certdojo.cli.app:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/certdojo"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/certdojo", "tests", "README.md", "LICENSE", "NOTICE.md"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "C4", "RUF"]
+ignore = [
+  "B008",    # typer expresses defaults as function calls by design
+  "UP045",   # keep Optional[...] — typer resolves annotations at runtime
+  "RUF012",  # textual BINDINGS/CSS class attributes are framework-owned
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/certdojo/speech/factory.py" = ["F403", "F401"]  # star-import registers the engines
+"tools/build_seed_bank.py" = ["E501"]  # question text is data, not code
+
+[tool.mypy]
+# Checked against the interpreter in use; the package itself supports 3.10+.
+packages = ["certdojo"]
+mypy_path = "src"
+ignore_missing_imports = true
+warn_unused_ignores = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

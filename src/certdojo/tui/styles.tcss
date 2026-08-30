@@ -1,0 +1,113 @@
+Screen {
+    background: $surface;
+}
+
+#body {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#stem {
+    padding: 1 2;
+    border: round $primary;
+    background: $panel;
+    margin-bottom: 1;
+}
+
+#options {
+    height: auto;
+}
+
+.option {
+    padding: 0 2;
+    height: auto;
+    margin-bottom: 0;
+}
+
+.option.-selected {
+    background: $primary 25%;
+    text-style: bold;
+}
+
+.option.-correct {
+    background: $success 30%;
+}
+
+.option.-wrong {
+    background: $error 30%;
+}
+
+#feedback {
+    padding: 1 2;
+    border: round $success;
+    background: $panel;
+    margin-top: 1;
+    height: auto;
+}
+
+#feedback.-wrong {
+    border: round $error;
+}
+
+#tutor {
+    padding: 1 2;
+    border: round $secondary;
+    background: $panel;
+    margin-top: 1;
+    height: auto;
+    max-height: 20;
+    overflow-y: auto;
+}
+
+#status {
+    dock: top;
+    height: 1;
+    background: $primary 20%;
+    color: $text;
+    padding: 0 2;
+}
+
+#hint {
+    dock: bottom;
+    height: 1;
+    padding: 0 2;
+    color: $text-muted;
+}
+
+.dim { color: $text-muted; }
+.warn { color: $warning; }
+.ok { color: $success; }
+.bad { color: $error; }
+
+#results {
+    padding: 1 2;
+}
+
+#banner {
+    color: $primary;
+    text-style: bold;
+    margin-bottom: 1;
+}
+
+#summary {
+    padding: 0 1;
+    margin-bottom: 1;
+}
+
+#menu {
+    height: auto;
+    max-height: 16;
+    border: round $primary 40%;
+    background: $panel;
+}
+
+#notice {
+    height: auto;
+    padding: 0 1;
+    margin-top: 1;
+}
+
+#settings {
+    padding: 1 1;
+    height: auto;
+}

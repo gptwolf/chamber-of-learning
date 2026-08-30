@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+#
+# certdojo launcher — one command that installs whatever is missing and opens the menu.
+#
+#   ./start              install (first run only), start the local LLM, open the menu
+#   ./start --voice      also install the voice stack and fetch the default voice model
+#   ./start --nogpu      keep everything on the CPU — voice and the LLM
+#   ./start --gaming     Gaming Mode: one tier down, reserve cores/RAM/VRAM, CPU only
+#   ./start --no-llm     skip the tutor entirely (fastest start)
+#   ./start --no-pull    do not download a tutor model, even if none is installed
+#   ./start --llm-model=NAME  use a specific model instead of the tier's pick
+#   ./start --yes        answer yes to the install/download prompts
+#   ./start --update     reinstall dependencies, then open the menu
+#   ./start exam         pass any certdojo command straight through
+#
+# The LLM step never installs anything without asking, and never blocks: if there is no
+# server and you decline, certdojo just starts with the tutor off.
+#
+set -euo pipefail
+
+cd "$(dirname "${BASH_SOURCE[0]}")"
+VENV=".venv"
+PY_MIN="3.10"
+PY_PREFERRED="3.13"
+WANT_VOICE=0
+FORCE=0
+WANT_LLM=1
+ASSUME_YES=0
+LLM_MODEL=""
+NO_GPU=0
+GAMING=0
+WANT_PULL=1
+
+say()  { printf '\033[36m▸\033[0m %s\n' "$*"; }
+warn() { printf '\033[33m!\033[0m %s\n' "$*" >&2; }
+die()  { printf '\033[31m✗\033[0m %s\n' "$*" >&2; exit 1; }
+
+ARGS=()
+for arg in "$@"; do
+  case "$arg" in
+    --voice)     WANT_VOICE=1 ;;
+    --update)    FORCE=1 ;;
+    --no-llm)    WANT_LLM=0 ;;
+    --no-pull)   WANT_PULL=0 ;;
+    --nogpu|--no-gpu) NO_GPU=1 ;;
+    --gaming)    GAMING=1; NO_GPU=1 ;;
+    --yes|-y)    ASSUME_YES=1 ;;
+    --llm-model=*) LLM_MODEL="${arg#*=}" ;;
+    *)           ARGS+=("$arg") ;;
+  esac
+done
+
+# ---------------------------------------------------------------- interpreter
+have() { command -v "$1" >/dev/null 2>&1; }
+
+# Reinstall only when the entry point is missing, the dependency set changed, or --update.
+STAMP="$VENV/.certdojo-install"
+stamp_now() { printf '%s %s' "${extras}" "$(cksum pyproject.toml | cut -d' ' -f1)"; }
+stamp_write() { stamp_now > "$STAMP"; }
+needs_install() {
+  [ "$FORCE" -eq 1 ] && return 0
+  [ -x "$VENV/bin/certdojo" ] || return 0
+  [ -f "$STAMP" ] || return 0
+  [ "$(cat "$STAMP")" = "$(stamp_now)" ] && return 1
+  return 0
+}
+
+extras="."
+[ "$WANT_VOICE" -eq 1 ] && extras=".[voice]"
+
+if have uv; then
+  if [ ! -d "$VENV" ]; then
+    say "creating $VENV (python $PY_PREFERRED)"
+    uv venv "$VENV" --python "$PY_PREFERRED" >/dev/null 2>&1 \
+      || uv venv "$VENV" >/dev/null   # fall back to whatever uv can find
+  fi
+  if needs_install; then
+    say "installing certdojo ($extras)"
+    VIRTUAL_ENV="$PWD/$VENV" uv pip install -q -e "$extras"
+    stamp_write
+  fi
+else
+  warn "uv not found — falling back to venv + pip (install uv for a faster path: https://docs.astral.sh/uv/)"
+  PYBIN=""
+  for candidate in python3.13 python3.12 python3.11 python3.10 python3; do
+    if have "$candidate"; then PYBIN="$candidate"; break; fi
+  done
+  [ -n "$PYBIN" ] || die "no suitable python found (need $PY_MIN or newer)"
+  if [ ! -d "$VENV" ]; then
+    say "creating $VENV with $PYBIN"
+    "$PYBIN" -m venv "$VENV"
+  fi
+  if needs_install; then
+    say "installing certdojo ($extras)"
+    "$VENV/bin/python" -m pip install -q --upgrade pip
+    "$VENV/bin/python" -m pip install -q -e "$extras"
+    stamp_write
+  fi
+fi
+
+CERTDOJO="$VENV/bin/certdojo"
+[ -x "$CERTDOJO" ] || die "install failed — $CERTDOJO is missing"
+
+# ------------------------------------------------------------------- one-time
+# Detect the hardware once and write .env, so voice and tutor defaults suit this machine.
+if [ ! -f .env ]; then
+  say "first run: detecting hardware"
+  "$CERTDOJO" tune >/dev/null || warn "tune failed; continuing with defaults"
+fi
+
+# ---------------------------------------------------------------------- llm
+# Bring up a local OpenAI-compatible server so the tutor works, if we reasonably can.
+env_value() { [ -f .env ] && grep -E "^$1=" .env 2>/dev/null | tail -1 | cut -d= -f2- || true; }
+
+ask() {
+  # ask "question" -> 0 for yes. Non-interactive shells answer no unless --yes.
+  [ "$ASSUME_YES" -eq 1 ] && return 0
+  [ -t 0 ] || return 1
+  printf '\033[36m?\033[0m %s [y/N] ' "$1"
+  read -r reply
+  case "$reply" in [yY]*) return 0 ;; *) return 1 ;; esac
+}
+
+llm_up() { "$CERTDOJO" tutor status >/dev/null 2>&1; }
+
+ensure_llm() {
+  local base cpu_flag want
+  base="$(env_value CERTDOJO_TUTOR_BASE_URL)"
+  base="${base:-http://localhost:11434/v1}"
+  cpu_flag=""
+  [ "$NO_GPU" -eq 1 ] && cpu_flag="--cpu"
+
+  if llm_up; then
+    say "tutor: using the server already running at $base"
+  elif have ollama; then
+    # Delegate to certdojo: it knows to wait for a service manager that is mid-start rather
+    # than spawning a second daemon that would fail on the bound port.
+    say "starting the LLM server${cpu_flag:+ (CPU only)}"
+    "$CERTDOJO" tutor serve $cpu_flag >/dev/null 2>&1 || warn "could not start ollama"
+  else
+    warn "no LLM server at $base, and ollama is not installed"
+    if ask "Install ollama now (official installer from ollama.com)?"; then
+      if curl -fsSL https://ollama.com/install.sh | sh; then
+        "$CERTDOJO" tutor serve $cpu_flag >/dev/null 2>&1 || warn "ollama did not start"
+      else
+        warn "ollama install failed"
+      fi
+    else
+      say "continuing with the tutor off — install ollama later and re-run ./start"
+    fi
+  fi
+
+  # A running server with no model is no use. Fetch the one this machine's tier calls for —
+  # sized to fit the detected VRAM — unless the user asked us not to.
+  if llm_up; then
+    want="${LLM_MODEL:-$("$CERTDOJO" tutor suggest --quiet 2>/dev/null || echo qwen3:8b)}"
+    if "$CERTDOJO" tutor suggest --quiet --pulled >/dev/null 2>&1; then
+      :  # something usable is already installed
+    elif [ "$WANT_PULL" -eq 0 ]; then
+      say "no tutor model installed (--no-pull given, skipping the download)"
+    else
+      say "fetching the tutor model $want — this is a one-off download"
+      "$CERTDOJO" tutor pull "$want" || warn "could not pull $want"
+    fi
+  fi
+
+  # Always reconcile .env with reality, so a server that went away turns the flag back off
+  # instead of leaving the menu claiming a tutor it cannot reach.
+  "$CERTDOJO" tune >/dev/null 2>&1 || true
+  if [ "$(env_value CERTDOJO_TUTOR_ENABLED)" = "true" ]; then
+    say "tutor ready: $(env_value CERTDOJO_TUTOR_MODEL)"
+  elif llm_up; then
+    warn "LLM server is up but has no model — pull one: ollama pull $("$CERTDOJO" tutor suggest --quiet 2>/dev/null || echo qwen3:8b)"
+  fi
+}
+
+if [ "$GAMING" -eq 1 ]; then
+  say "gaming mode: one tier down, reserving cores/RAM/VRAM"
+  "$CERTDOJO" tune --mode gaming >/dev/null || warn "tune failed"
+fi
+if [ "$NO_GPU" -eq 1 ]; then
+  export CERTDOJO_TTS_DEVICE=cpu
+  say "GPU disabled for this run (voice and LLM stay on the CPU)"
+fi
+
+[ "$WANT_LLM" -eq 1 ] && ensure_llm
+
+if [ "$WANT_VOICE" -eq 1 ]; then
+  model="$(grep -E '^CERTDOJO_TTS_MODEL=' .env 2>/dev/null | cut -d= -f2)"
+  model="${model:-kokoro-v1.0}"
+  if ! "$CERTDOJO" models verify "$model" >/dev/null 2>&1; then
+    say "fetching the $model voice model (a few hundred MB, once)"
+    "$CERTDOJO" models pull "$model" --yes
+  fi
+  export CERTDOJO_TTS_ENABLED=true
+fi
+
+# ---------------------------------------------------------------------- go
+if [ "${#ARGS[@]}" -eq 0 ]; then
+  exec "$CERTDOJO" start
+else
+  exec "$CERTDOJO" "${ARGS[@]}"
+fi
