@@ -215,6 +215,93 @@ class Repo:
             )
         ]
 
+    # -------------------------------------------------------------- study plan
+    def save_plan(self, cert: str, items: Iterable[dict], generated_at: str | None = None) -> None:
+        """Replace the stored plan wholesale, but keep what has already been completed.
+
+        A plan is rebuilt whenever your stats move, and losing your ticks every time would
+        make the checklist worthless. Completion is a fact about you; ordering is a suggestion.
+        """
+        done = self.completed_topics(cert)
+        self.conn.execute(
+            "INSERT INTO plans (cert, generated_at) VALUES (?,?) "
+            "ON CONFLICT(cert) DO UPDATE SET generated_at=excluded.generated_at",
+            (cert, generated_at or _now()),
+        )
+        self.conn.execute("DELETE FROM plan_items WHERE cert=?", (cert,))
+        for item in items:
+            topic_id = item["topic_id"]
+            completed_at = done.get(topic_id) or item.get("completed_at")
+            self.conn.execute(
+                """INSERT INTO plan_items (cert, topic_id, title, domain, position, status,
+                       priority, reason, question_count, completed_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?)""",
+                (
+                    cert,
+                    topic_id,
+                    item["title"],
+                    item["domain"],
+                    item["position"],
+                    "done" if completed_at else item.get("status", "pending"),
+                    item.get("priority", 0.0),
+                    item.get("reason", ""),
+                    item.get("question_count", 0),
+                    completed_at,
+                ),
+            )
+
+    def get_plan(self, cert: str) -> tuple[str, list[dict]] | None:
+        row = self.conn.execute("SELECT generated_at FROM plans WHERE cert=?", (cert,)).fetchone()
+        if row is None:
+            return None
+        items = [
+            dict(r)
+            for r in self.conn.execute("SELECT * FROM plan_items WHERE cert=? ORDER BY position", (cert,))
+        ]
+        return row["generated_at"], items
+
+    def completed_topics(self, cert: str) -> dict[str, str]:
+        return {
+            r["topic_id"]: r["completed_at"]
+            for r in self.conn.execute(
+                "SELECT topic_id, completed_at FROM plan_items WHERE cert=? AND status='done'",
+                (cert,),
+            )
+        }
+
+    def mark_topic_done(self, cert: str, topic_id: str, *, done: bool = True) -> None:
+        self.conn.execute(
+            "UPDATE plan_items SET status=?, completed_at=? WHERE cert=? AND topic_id=?",
+            ("done" if done else "pending", _now() if done else None, cert, topic_id),
+        )
+
+    def clear_plan(self, cert: str) -> None:
+        self.conn.execute("DELETE FROM plan_items WHERE cert=?", (cert,))
+        self.conn.execute("DELETE FROM plans WHERE cert=?", (cert,))
+
+    # ----------------------------------------------------------------- lessons
+    def start_lesson(self, cert: str, topic_id: str) -> int:
+        cursor = self.conn.execute(
+            "INSERT INTO lessons (cert, topic_id, started_at) VALUES (?,?,?)",
+            (cert, topic_id, _now()),
+        )
+        return int(cursor.lastrowid or 0)
+
+    def finish_lesson(self, lesson_id: int, *, checks: int, correct: int) -> None:
+        self.conn.execute(
+            "UPDATE lessons SET finished_at=?, checks=?, correct=? WHERE id=?",
+            (_now(), checks, correct, lesson_id),
+        )
+
+    def lesson_stats(self, cert: str) -> dict[str, tuple[int, int]]:
+        """topic_id -> (correct checks, total checks) across every finished lesson."""
+        rows = self.conn.execute(
+            "SELECT topic_id, SUM(correct) c, SUM(checks) n FROM lessons "
+            "WHERE cert=? AND finished_at IS NOT NULL GROUP BY topic_id",
+            (cert,),
+        )
+        return {r["topic_id"]: (r["c"] or 0, r["n"] or 0) for r in rows}
+
     def card_counts(self, cert: str) -> dict[str, int]:
         due = self.conn.execute(
             "SELECT COUNT(*) n FROM cards WHERE cert=? AND due <= ?", (cert, _now())

@@ -5,6 +5,7 @@
 #   ./start              install (first run only), start the local LLM, open the menu
 #   ./start --voice      also install the voice stack and fetch the default voice model
 #   ./start --nogpu      keep everything on the CPU — voice and the LLM
+#   ./start --keep-llm   leave the LLM running on exit (keeps the model warm)
 #   ./start --gaming     Gaming Mode: one tier down, reserve cores/RAM/VRAM, CPU only
 #   ./start --no-llm     skip the tutor entirely (fastest start)
 #   ./start --no-pull    do not download a tutor model, even if none is installed
@@ -25,6 +26,7 @@ PY_PREFERRED="3.13"
 WANT_VOICE=0
 FORCE=0
 WANT_LLM=1
+KEEP_LLM=0
 ASSUME_YES=0
 LLM_MODEL=""
 NO_GPU=0
@@ -41,6 +43,7 @@ for arg in "$@"; do
     --voice)     WANT_VOICE=1 ;;
     --update)    FORCE=1 ;;
     --no-llm)    WANT_LLM=0 ;;
+    --keep-llm)  KEEP_LLM=1 ;;
     --no-pull)   WANT_PULL=0 ;;
     --nogpu|--no-gpu) NO_GPU=1 ;;
     --gaming)    GAMING=1; NO_GPU=1 ;;
@@ -132,16 +135,33 @@ ensure_llm() {
 
   if llm_up; then
     say "tutor: using the server already running at $base"
+    # --nogpu only reaches the model when *we* spawn the daemon: the CPU switches are
+    # environment variables set on that process. A server someone else started keeps
+    # whatever device it was started with, so say so rather than claiming a CPU-only run.
+    if [ "$NO_GPU" -eq 1 ]; then
+      warn "--nogpu does not apply to a server certdojo did not start; it keeps its own device"
+      warn "to force CPU: stop that server, then re-run ./start --nogpu"
+    fi
   elif have ollama; then
     # Delegate to certdojo: it knows to wait for a service manager that is mid-start rather
     # than spawning a second daemon that would fail on the bound port.
     say "starting the LLM server${cpu_flag:+ (CPU only)}"
-    "$CERTDOJO" tutor serve $cpu_flag >/dev/null 2>&1 || warn "could not start ollama"
+    if "$CERTDOJO" tutor serve $cpu_flag >/dev/null 2>&1; then
+      # `tutor serve` is a separate short-lived process, so the app that follows has no way
+      # to know the daemon is ours to clean up. Tell it.
+      export CERTDOJO_TUTOR_OWNED=1
+    else
+      warn "could not start ollama"
+    fi
   else
     warn "no LLM server at $base, and ollama is not installed"
     if ask "Install ollama now (official installer from ollama.com)?"; then
       if curl -fsSL https://ollama.com/install.sh | sh; then
-        "$CERTDOJO" tutor serve $cpu_flag >/dev/null 2>&1 || warn "ollama did not start"
+        if "$CERTDOJO" tutor serve $cpu_flag >/dev/null 2>&1; then
+          export CERTDOJO_TUTOR_OWNED=1
+        else
+          warn "ollama did not start"
+        fi
       else
         warn "ollama install failed"
       fi
@@ -180,7 +200,15 @@ if [ "$GAMING" -eq 1 ]; then
 fi
 if [ "$NO_GPU" -eq 1 ]; then
   export CERTDOJO_TTS_DEVICE=cpu
-  say "GPU disabled for this run (voice and LLM stay on the CPU)"
+  # Voice is ours unconditionally; the LLM only if we are the ones starting it. ensure_llm
+  # warns when it is not, so this line no longer promises both.
+  say "GPU disabled for this run (voice on the CPU; the LLM too if certdojo starts it)"
+fi
+
+if [ "$KEEP_LLM" -eq 1 ]; then
+  # certdojo otherwise stops an LLM it started when it exits, so the next run can pick its
+  # own GPU/CPU mode. Opting out keeps the model resident between sessions.
+  export CERTDOJO_TUTOR_KEEP_ALIVE=true
 fi
 
 [ "$WANT_LLM" -eq 1 ] && ensure_llm

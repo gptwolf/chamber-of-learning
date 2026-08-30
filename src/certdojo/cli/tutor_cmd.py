@@ -81,10 +81,14 @@ def serve(
         return
     try:
         with console.status("starting ollama…"):
-            state = server.start(base, cpu_only=cpu)
+            state = server.start(base, cpu_only=cpu, num_ctx=settings.tutor_num_ctx)
     except server.ServerError as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(1) from exc
+    # This command's whole job is to leave a server up, so it opts out of the exit-time
+    # cleanup every other entry point performs. `./start` marks it owned for the app that
+    # follows; run by hand, the server is yours until `--stop`.
+    server.disown()
     where = "CPU only" if cpu else "GPU if available"
     console.print(f"[green]started[/green] on {state.endpoint} ({where}, pid {state.pid})")
 

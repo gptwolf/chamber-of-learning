@@ -1,12 +1,17 @@
 # certdojo
 
-**Offline-first terminal trainer for AWS certification exams.** Multiple-choice practice,
-full-length timed mock exams, spaced repetition, topic filters — plus **optional** local
-neural text-to-speech and an **optional** local LLM tutor. No account, no telemetry, no cloud
-service. MIT licensed.
+**Terminal trainer for AWS certification exams — it teaches, then it tests.** Guided lessons
+over 27 study topics, multiple-choice practice, full-length timed mock exams, spaced
+repetition, and a study plan that picks your next topic from what you keep getting wrong.
+Plus a local LLM tutor with seven teaching modes and **optional** local neural text-to-speech.
+Everything runs on your machine: no account, no telemetry, no cloud service. MIT licensed.
 
-Ships with **1,561 unique CLF-C02 questions** from three MIT-licensed banks, and 220 KB of
-MIT-licensed study notes used to ground the tutor.
+Ships with **1,561 unique CLF-C02 questions** from three MIT-licensed banks and 220 KB of
+MIT-licensed study notes — the notes are what Learn mode teaches from and what keeps the
+tutor grounded.
+
+The tutor runs locally and is on by default. With no usable GPU it runs on the CPU; with no
+model at all, every quiz mode still works and lessons fall back to the notes verbatim.
 
 ```
 ┌ CLF-C02 · practice · Security and Compliance ─ 7/20 ─ answered 6 ─ ⏱ 12:04 ┐
@@ -37,6 +42,7 @@ a local LLM if it reasonably can, and opens the menu:
 | `./start --voice` | also install the voice stack and fetch the voice model |
 | `./start --nogpu` | keep voice **and** the LLM on the CPU, leaving the GPU free |
 | `./start --gaming` | Gaming Mode: one tier down, reserved cores/RAM/VRAM, CPU only |
+| `./start --keep-llm` | leave the LLM running on exit (keeps the model warm) |
 | `./start --no-llm` | skip the tutor entirely (fastest start) |
 | `./start --no-pull` | never download a tutor model, even if none is installed |
 | `./start --llm-model=NAME` | use a specific model instead of the tier's pick |
@@ -68,7 +74,11 @@ uv tool install "certdojo[tune]"          # richer hardware probing for the tune
 
 | Command | What it does |
 |---|---|
-| `certdojo` / `certdojo start` | Open the menu — practice, exam, review, stats, settings |
+| `certdojo` / `certdojo start` | Open the menu — learn, practice, exam, review, stats, settings |
+| `certdojo learn list` | The 27 study topics, with your accuracy on each |
+| `certdojo learn read <topic>` | Print a topic's study notes. No model involved |
+| `certdojo learn teach <topic>` | Have the tutor teach it (`--mode guide` to be asked instead) |
+| `certdojo plan` | What to study next, weakest first (`--rebuild` to re-score) |
 | `certdojo practice` | Study with immediate feedback and explanations |
 | `certdojo exam` | 65 questions, 90 minutes, domain-weighted, scored 100–1000 |
 | `certdojo review` | Re-drill what you missed (`--flagged`, `--due` for spaced repetition) |
@@ -114,16 +124,41 @@ Engines are pluggable and chosen with `CERTDOJO_TTS_ENGINE`:
 Latency is hidden by prefetching: while you read question *n*, question *n+1* is already
 being synthesized into an on-disk cache. See [docs/VOICE.md](docs/VOICE.md).
 
-## Tutor (optional, off by default)
+## Learn
 
-Points at any OpenAI-compatible endpoint — Ollama by default, or llama.cpp, vLLM, LM Studio.
-`./start` brings the server up for you; the menu's **Settings** screen starts and stops it,
-frees VRAM without killing the daemon, and flips voice between GPU and CPU.
+Practice tests assume you already know the material. Learn mode is for when you do not.
+
+Press `l` on the menu for 27 topics grouped by exam domain, each one backed by the study notes
+that ship with certdojo. Pick one and you can **read** it (instant, no model), **take the
+lesson** — the tutor teaches it, then asks five questions drawn from that same topic, hands
+your specific mistake back to the tutor when you miss one, and schedules everything through
+FSRS — or just **practise** it.
+
+Press `n` for your plan: an ordered checklist of what to study next. With no history it is
+simply the curriculum, foundations first. Once you have attempted anything it re-orders by
+`domain weight × how wrong you are × how little you have seen`, and the tutor can be asked to
+re-order it further. Rebuilding keeps your ticks.
 
 ```bash
-ollama serve && ollama pull qwen3:8b
-certdojo practice --tutor      # ? explains a miss, or hints before you answer
+certdojo learn list                    # the topics, with your accuracy on each
+certdojo learn teach iam               # the tutor teaches it
+certdojo learn teach iam --mode guide  # ...Socratically instead — it asks, you answer
+certdojo plan                          # what to study next
 ```
+
+See [docs/LEARN.md](docs/LEARN.md).
+
+## Tutor (on by default)
+
+Points at any OpenAI-compatible endpoint — Ollama by default, or llama.cpp, vLLM, LM Studio.
+`./start` brings the server up for you, and so does certdojo itself when nothing is answering:
+no usable GPU means the model runs on the CPU, not that the tutor turns itself off. The menu's
+**Settings** screen starts and stops it, frees VRAM without killing the daemon, and flips
+voice between GPU and CPU. `CERTDOJO_TUTOR_ENABLED=false` opts out.
+
+Press `?` in a session to open the tutor pane beside the question — **Hint · Explain · Why? ·
+Simpler · Quiz me**, switchable mid-conversation without losing the thread, with a box to type
+follow-ups. Menu → **Ask the tutor** (`s`) is the same thing with no question attached.
 
 Every answer is grounded in the question, the answer key, the bank's own explanation and the
 top matching passages from the bundled notes, and the prompt forbids inventing services.

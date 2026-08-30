@@ -93,13 +93,29 @@ class Settings:
     tts_http_url: str = "http://localhost:8880/v1/audio/speech"
 
     # --- tutor ------------------------------------------------------------
-    tutor_enabled: bool = False
+    # On by default: Learn mode teaches, and teaching needs a model. When nothing answers,
+    # certdojo starts the local server itself (CPU if there is no usable GPU) rather than
+    # quietly turning the feature off. Set CERTDOJO_TUTOR_ENABLED=false to opt out.
+    tutor_enabled: bool = True
     tutor_base_url: str = "http://localhost:11434/v1"
     tutor_model: str = "auto"
     tutor_api_key: str = ""
     tutor_temperature: float = 0.2
     tutor_max_tokens: int = 700
     tutor_timeout_s: int = 120
+    #: Context window for a daemon certdojo spawns, in tokens. Ollama defaults to 4096, which
+    #: is not enough for what we send: a topic's notes run to ~1250 tokens before the system
+    #: prompt, the answer key and twelve turns of conversation are added. Past the window the
+    #: server silently drops the oldest messages — the grounding block — and an ungrounded
+    #: tutor is exactly the one that invents AWS services. The `/v1` shim ignores a per-request
+    #: `options.num_ctx`, so this is applied as OLLAMA_CONTEXT_LENGTH when we spawn the daemon.
+    #: 8192 is chosen to be safe on a small card; raise it when there is VRAM to spare.
+    tutor_num_ctx: int = 8192
+    # When certdojo starts the LLM itself, it stops it again on exit. The GPU/CPU choice is
+    # fixed when the daemon spawns, so a server left running from a GPU session would be
+    # silently reused by the next `--nogpu` run. Set true to leave it up and keep the model
+    # warm instead; a server you started yourself is never touched either way.
+    tutor_keep_alive: bool = False
 
     # --- content / storage -------------------------------------------------
     cert: str = "clf-c02"
@@ -123,13 +139,15 @@ class Settings:
             tts_read_options=_bool("CERTDOJO_TTS_READ_OPTIONS", True),
             tts_read_explanations=_bool("CERTDOJO_TTS_READ_EXPLANATIONS", False),
             tts_http_url=os.environ.get("CERTDOJO_TTS_HTTP_URL", "http://localhost:8880/v1/audio/speech"),
-            tutor_enabled=_bool("CERTDOJO_TUTOR_ENABLED", False),
+            tutor_enabled=_bool("CERTDOJO_TUTOR_ENABLED", True),
             tutor_base_url=os.environ.get("CERTDOJO_TUTOR_BASE_URL", "http://localhost:11434/v1"),
             tutor_model=os.environ.get("CERTDOJO_TUTOR_MODEL", "auto"),
             tutor_api_key=os.environ.get("CERTDOJO_TUTOR_API_KEY", ""),
             tutor_temperature=_float("CERTDOJO_TUTOR_TEMPERATURE", 0.2),
             tutor_max_tokens=_int("CERTDOJO_TUTOR_MAX_TOKENS", 700) or 700,
             tutor_timeout_s=_int("CERTDOJO_TUTOR_TIMEOUT_S", 120) or 120,
+            tutor_num_ctx=_int("CERTDOJO_TUTOR_NUM_CTX", 8192) or 8192,
+            tutor_keep_alive=_bool("CERTDOJO_TUTOR_KEEP_ALIVE", False),
             cert=os.environ.get("CERTDOJO_CERT", "clf-c02").lower(),
             seed=_int("CERTDOJO_SEED", None),
             banks=tuple(b.strip() for b in banks.split(",") if b.strip()),

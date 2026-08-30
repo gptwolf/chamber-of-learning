@@ -7,7 +7,8 @@ no server answers, and every call degrades to the bank's own explanation on fail
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from dataclasses import dataclass
 
 from certdojo.config import Settings
 from certdojo.core.models import CertSpec
@@ -20,6 +21,90 @@ from certdojo.tutor.grounding import NotesIndex, Passage
 log = logging.getLogger("certdojo.tutor")
 
 DISCLAIMER = "AI-generated · verify against AWS documentation"
+
+#: Turns kept before the middle of a conversation is dropped. The system message and the
+#: grounding context are pinned and never trimmed — losing those is how a tutor starts
+#: inventing services.
+HISTORY_TURNS = 12
+
+
+@dataclass
+class Turn:
+    role: str  # "user" | "assistant"
+    text: str
+
+
+class Conversation:
+    """Multi-turn tutor state for one question or one topic.
+
+    The transport was always capable of this — :meth:`ChatClient.stream` takes a full message
+    list — there was simply nowhere to keep the history. Everything before ``_pinned`` is the
+    system prompt and the grounding block, and it is never trimmed away.
+    """
+
+    def __init__(
+        self,
+        client: ChatClient,
+        base: list[dict[str, str]],
+        *,
+        mode: str,
+        cert: CertSpec,
+        context: str,
+        label: str = "",
+    ) -> None:
+        self.client = client
+        self.cert = cert
+        self.mode = mode
+        self.context = context
+        self.label = label
+        self._pinned = list(base)
+        self.turns: list[Turn] = []
+
+    # ------------------------------------------------------------------ shape
+    @property
+    def messages(self) -> list[dict[str, str]]:
+        kept = self.turns[-HISTORY_TURNS:]
+        return self._pinned + [{"role": t.role, "content": t.text} for t in kept]
+
+    @property
+    def empty(self) -> bool:
+        return not self.turns
+
+    def switch(self, mode_id: str) -> None:
+        """Change pedagogy without losing the conversation.
+
+        The history stays: telling the model "now do it Socratically" is far more useful when
+        it can see what it already explained badly.
+        """
+        self.mode = mode_id
+        self._pinned = prompts.conversation(
+            mode_id=mode_id,
+            context=self.context,
+            cert_name=self.cert.name,
+            cert_code=self.cert.code,
+        )
+
+    # ------------------------------------------------------------------- talk
+    def ask(self, text: str, *, on_reasoning: Callable[[str], None] | None = None) -> Iterator[str]:
+        """Stream one reply, recording both sides of the exchange.
+
+        ``on_reasoning`` receives a reasoning model's scratchpad as it arrives. Only the
+        answer is kept in ``turns``: the thinking is not something the tutor said, and
+        replaying it as history on the next turn would waste the context window on it.
+        """
+        message = text.strip() or prompts.mode(self.mode).opener or "Continue."
+        self.turns.append(Turn("user", message))
+        buffer: list[str] = []
+        try:
+            for chunk in self.client.stream(self.messages, on_reasoning=on_reasoning):
+                buffer.append(chunk)
+                yield chunk
+        finally:
+            self.turns.append(Turn("assistant", "".join(buffer)))
+
+    def open(self, *, on_reasoning: Callable[[str], None] | None = None) -> Iterator[str]:
+        """Start the conversation with the mode's own opening move."""
+        return self.ask(prompts.mode(self.mode).opener, on_reasoning=on_reasoning)
 
 
 class Tutor:
@@ -98,6 +183,35 @@ class Tutor:
     def weak_spots(self, score: ScoreReport, misses: list[tuple[str, str]]) -> str:
         messages = prompts.weak_spots(score, misses, self.cert.name, self.cert.code)
         return self.client.complete(messages)
+
+    # ----------------------------------------------------------- conversation
+    def converse(
+        self,
+        *,
+        mode: str = "explain",
+        pq: PresentedQuestion | None = None,
+        verdict: Verdict | None = None,
+        topic_title: str = "",
+        topic_body: str = "",
+    ) -> Conversation:
+        """One entry point for every multi-turn surface: quiz pane, lesson, Ask screen.
+
+        Grounding comes from whichever of the two contexts was given — a question carries its
+        own answer key and the notes that match it; a topic carries its own note sections,
+        with an FTS5 top-up so a thin section still has something to stand on.
+        """
+        if pq is not None:
+            passages = self._passages(self._query_for(pq))
+            context = f"{prompts.question_block(pq, verdict)}\n\n{prompts.context_block(passages)}"
+            label = pq.stem
+        else:
+            body = topic_body or "\n\n".join(p.text for p in self._passages(topic_title, limit=6))
+            context = prompts.topic_block(topic_title, body)
+            label = topic_title
+        base = prompts.conversation(
+            mode_id=mode, context=context, cert_name=self.cert.name, cert_code=self.cert.code
+        )
+        return Conversation(self.client, base, mode=mode, cert=self.cert, context=context, label=label)
 
     @property
     def description(self) -> str:

@@ -367,15 +367,48 @@ def version() -> None:
 
 
 def main() -> None:
-    from certdojo.cli import bank_cmd, doctor_cmd, models_cmd, stats_cmd, tune_cmd, tutor_cmd
+    from certdojo.cli import (
+        bank_cmd,
+        doctor_cmd,
+        learn_cmd,
+        models_cmd,
+        stats_cmd,
+        tune_cmd,
+        tutor_cmd,
+    )
 
     app.add_typer(bank_cmd.app, name="bank")
     app.add_typer(models_cmd.app, name="models")
     app.add_typer(tune_cmd.app, name="tune")
     app.add_typer(stats_cmd.app, name="stats")
     app.add_typer(tutor_cmd.app, name="tutor")
+    app.add_typer(learn_cmd.app, name="learn")
+    # `certdojo plan` is the one Learn command you reach for daily, so it gets a top-level
+    # name as well as `certdojo learn plan`.
+    app.command("plan")(learn_cmd.show_plan)
     app.command("doctor")(doctor_cmd.doctor)
-    app()
+    try:
+        app()
+    finally:
+        _release_llm()
+
+
+def _release_llm() -> None:
+    """Stop an LLM this run started, whatever the command was and however it ended.
+
+    The TUI releases it through ``QuizContext.close``, but plain commands never build one —
+    and a command that dies on a usage error never reaches any cleanup of its own. This is
+    the backstop, and it is a no-op unless this process (or the ``./start`` launcher that
+    invoked it) actually spawned the daemon. ``certdojo tutor serve`` disowns it on purpose.
+    """
+    try:
+        from certdojo.tutor import server
+
+        if get_settings().tutor_keep_alive:
+            return
+        server.stop_if_ours(get_settings().tutor_base_url)
+    except Exception:  # exiting must never fail because cleanup did
+        pass
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
 from certdojo.tutor.client import ChatClient, TutorError
-from certdojo.tutor.service import Tutor
+from certdojo.tutor.service import DISCLAIMER, Conversation, Tutor
 
-__all__ = ["ChatClient", "Tutor", "TutorError"]
+__all__ = ["DISCLAIMER", "ChatClient", "Conversation", "Tutor", "TutorError"]

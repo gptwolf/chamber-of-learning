@@ -2,8 +2,22 @@ Screen {
     background: $surface;
 }
 
+#main {
+    height: 1fr;
+}
+
+/* Under ~100 columns there is no room for two columns, so the pane stacks instead. */
+#main.-narrow {
+    layout: vertical;
+}
+
 #body {
     padding: 1 2;
+    height: 1fr;
+    width: 1fr;
+}
+
+#main.-narrow #body {
     height: 1fr;
 }
 
@@ -24,6 +38,10 @@ Screen {
     margin-bottom: 0;
 }
 
+.option:hover {
+    background: $primary 15%;
+}
+
 .option.-selected {
     background: $primary 25%;
     text-style: bold;
@@ -31,10 +49,118 @@ Screen {
 
 .option.-correct {
     background: $success 30%;
+    text-style: bold;
 }
 
 .option.-wrong {
     background: $error 30%;
+}
+
+.option.-muted {
+    color: $text-muted;
+}
+
+/* Answered: hovering a locked choice must not suggest it can still be clicked. */
+.option.-correct:hover, .option.-wrong:hover, .option.-muted:hover {
+    background: $panel;
+}
+
+/* ---------------------------------------------------------------- toolbars */
+
+/* Deliberately not docked: #hint already docks to the bottom edge, and two widgets docked
+   to the same edge occupy the same row — the toolbar would sit under the hint and swallow
+   every click. In normal flow it lands directly above it. */
+#actions {
+    height: 1;
+    padding: 0 1;
+    background: $panel;
+}
+
+.action {
+    height: 1;
+    width: auto;
+    margin-right: 1;
+    color: $text-muted;
+}
+
+.action:hover {
+    background: $primary 30%;
+    color: $text;
+}
+
+.action.-off {
+    color: $text-disabled;
+}
+
+.action.-off:hover {
+    background: $panel;
+}
+
+.chip {
+    height: 1;
+    width: auto;
+    margin-right: 1;
+    color: $text-muted;
+}
+
+.chip:hover {
+    background: $secondary 30%;
+    color: $text;
+}
+
+.chip.-active {
+    background: $secondary 40%;
+    color: $text;
+    text-style: bold;
+}
+
+.chip.-off {
+    color: $text-disabled;
+}
+
+.chip.-off:hover {
+    background: $panel;
+}
+
+/* ------------------------------------------------------------- tutor pane */
+
+#tutorpane {
+    width: 52;
+    border-left: solid $secondary 50%;
+    padding: 0 1;
+    background: $panel;
+}
+
+#main.-narrow #tutorpane {
+    width: 100%;
+    height: 18;
+    border-left: none;
+    border-top: solid $secondary 50%;
+}
+
+#tutor-modes {
+    height: 1;
+    margin-bottom: 1;
+}
+
+#tutor-log {
+    height: 1fr;
+}
+
+#tutor-input {
+    height: 3;
+    border: round $secondary 60%;
+    background: $surface;
+}
+
+#tutor-foot {
+    height: 1;
+    color: $text-muted;
+}
+
+#coach {
+    height: auto;
+    padding: 1 0;
 }
 
 #feedback {
@@ -49,14 +175,57 @@ Screen {
     border: round $error;
 }
 
-#tutor {
+/* ------------------------------------------------------------------ learn */
+
+#learn-list, #plan-list, #topic-actions {
+    height: auto;
+    border: round $primary 40%;
+    background: $panel;
+}
+
+#learn-list {
+    max-height: 22;
+}
+
+#plan-list {
+    max-height: 20;
+}
+
+#reader {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#reader-toc {
+    height: auto;
+    border: round $primary 40%;
+    background: $panel;
+    max-height: 14;
+    margin-bottom: 1;
+}
+
+#lesson-body {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#lesson-check {
     padding: 1 2;
     border: round $secondary;
     background: $panel;
     margin-top: 1;
     height: auto;
-    max-height: 20;
-    overflow-y: auto;
+}
+
+#ask-log {
+    padding: 1 2;
+    height: 1fr;
+}
+
+#topic-summary, #plan-summary, #learn-summary {
+    height: auto;
+    padding: 0 1;
+    margin-bottom: 1;
 }
 
 #status {
@@ -110,4 +279,18 @@ Screen {
 #settings {
     padding: 1 1;
     height: auto;
+}
+
+.setting {
+    height: 1;
+    width: 1fr;
+}
+
+.setting:hover {
+    background: $primary 20%;
+}
+
+#settings-head, #settings-foot {
+    height: auto;
+    padding: 0 1;
 }

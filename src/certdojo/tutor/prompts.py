@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from certdojo.core.sampler import PresentedQuestion
 from certdojo.core.scoring import ScoreReport, Verdict
 from certdojo.tutor.grounding import Passage
@@ -20,7 +22,7 @@ SYSTEM = (
 )
 
 
-def _question_block(pq: PresentedQuestion, verdict: Verdict | None) -> str:
+def question_block(pq: PresentedQuestion, verdict: Verdict | None) -> str:
     lines = [f"QUESTION: {pq.stem}"]
     for opt in pq.options:
         mark = "*" if opt.key in pq.correct_keys else " "
@@ -33,7 +35,7 @@ def _question_block(pq: PresentedQuestion, verdict: Verdict | None) -> str:
     return "\n".join(lines)
 
 
-def _context_block(passages: list[Passage]) -> str:
+def context_block(passages: list[Passage]) -> str:
     if not passages:
         return "CONTEXT: (none available)"
     parts = ["CONTEXT (study notes, use these facts):"]
@@ -59,7 +61,7 @@ def explain(
         {"role": "system", "content": SYSTEM.format(cert_name=cert_name, cert_code=cert_code)},
         {
             "role": "user",
-            "content": f"{_question_block(pq, verdict)}\n\n{_context_block(passages)}\n\nTASK: {task}",
+            "content": f"{question_block(pq, verdict)}\n\n{context_block(passages)}\n\nTASK: {task}",
         },
     ]
 
@@ -76,7 +78,7 @@ def hint(
         {"role": "system", "content": SYSTEM.format(cert_name=cert_name, cert_code=cert_code)},
         {
             "role": "user",
-            "content": f"{_question_block(pq, None)}\n\n{_context_block(passages)}\n\nTASK: {task}",
+            "content": f"{question_block(pq, None)}\n\n{context_block(passages)}\n\nTASK: {task}",
         },
     ]
 
@@ -88,7 +90,176 @@ def deep_dive(topic: str, passages: list[Passage], cert_name: str, cert_code: st
     )
     return [
         {"role": "system", "content": SYSTEM.format(cert_name=cert_name, cert_code=cert_code)},
-        {"role": "user", "content": f"{_context_block(passages)}\n\nTASK: {task}"},
+        {"role": "user", "content": f"{context_block(passages)}\n\nTASK: {task}"},
+    ]
+
+
+@dataclass(frozen=True)
+class Mode:
+    """One way of being taught.
+
+    Each is a distinct pedagogy with evidence behind it, not a tone of voice: direct
+    instruction, Socratic guidance, elaborative interrogation, simplification, the Feynman
+    technique, and free-form retrieval practice. See docs/LEARN.md.
+    """
+
+    id: str
+    label: str
+    hint: str
+    task: str
+    #: Sent automatically when the mode is opened with nothing typed yet.
+    opener: str
+    #: True when the mode is only meaningful once the answer has been revealed.
+    needs_answer: bool = False
+    #: True when the mode is waiting on the learner to write something first.
+    wants_learner_text: bool = False
+
+
+MODES: tuple[Mode, ...] = (
+    Mode(
+        id="hint",
+        label="Hint",
+        hint="a nudge, not the answer",
+        task=(
+            "Give ONE short Socratic hint that points at the concept being tested. "
+            "Do not name the correct option, do not eliminate options, do not reveal the "
+            "answer. Two sentences maximum."
+        ),
+        opener="Give me a hint.",
+    ),
+    Mode(
+        id="explain",
+        label="Explain",
+        hint="why the answer is the answer",
+        task=(
+            "Explain why the correct answer is correct, then say in one line each why the "
+            "other options are wrong. If the learner picked something else, address their "
+            "specific mistake first. Aim for under 150 words."
+        ),
+        opener="Explain this one.",
+        needs_answer=True,
+    ),
+    Mode(
+        id="teach",
+        label="Teach",
+        hint="direct instruction on the topic",
+        task=(
+            "Teach this topic at the level the exam tests. Cover what it is, when it is the "
+            "right choice, and the one or two things it is most often confused with. Use "
+            "short paragraphs or tight bullets. Under 250 words. End with one sentence "
+            "naming what an exam question on this usually hinges on."
+        ),
+        opener="Teach me this topic.",
+    ),
+    Mode(
+        id="guide",
+        label="Guide",
+        hint="Socratic — you do the thinking",
+        task=(
+            "Guide the learner to the answer instead of stating it. Ask ONE question at a "
+            "time that moves them a single step forward, starting from what they already "
+            "seem to know. Never give the answer, even if asked directly; if they are stuck, "
+            "narrow the question rather than resolving it. Confirm briefly when they are "
+            "right, then take the next step. Three sentences maximum per turn."
+        ),
+        opener="Walk me through this, one step at a time.",
+    ),
+    Mode(
+        id="why",
+        label="Why?",
+        hint="the reasoning underneath",
+        task=(
+            "Answer the question 'why is that true?' about the point at hand. Give the "
+            "mechanism or the design reason, not a restatement of the fact. If AWS made a "
+            "trade-off here, name both sides of it. Under 150 words."
+        ),
+        opener="Why is that true?",
+    ),
+    Mode(
+        id="simpler",
+        label="Simpler",
+        hint="plain language and an analogy",
+        task=(
+            "Re-explain this in plain language for someone who has never used AWS. Use one "
+            "concrete everyday analogy, then say in one line exactly where the analogy stops "
+            "being accurate. No jargon unless you define it in the same sentence. "
+            "Under 150 words."
+        ),
+        opener="Explain that more simply.",
+    ),
+    Mode(
+        id="explain_back",
+        label="Explain back",
+        hint="you explain it, I find the gaps",
+        task=(
+            "The learner is explaining this topic back to you in their own words. Do not "
+            "praise generally. Say specifically: what they got right, what is missing, and "
+            "what is stated wrongly — in that order, one or two lines each. Finish with a "
+            "single question aimed at the biggest gap. Under 180 words."
+        ),
+        opener="",
+        wants_learner_text=True,
+    ),
+    Mode(
+        id="quiz_me",
+        label="Quiz me",
+        hint="free-form recall practice",
+        task=(
+            "Quiz the learner on this material. Ask ONE open question at a time — no multiple "
+            "choice — and wait for their answer before asking the next. When they answer, say "
+            "whether it is right in one line, correct anything wrong, then ask the next "
+            "question. Stay inside the provided context. Never ask more than one question in "
+            "a turn."
+        ),
+        opener="Quiz me on this.",
+    ),
+)
+
+MODES_BY_ID: dict[str, Mode] = {m.id: m for m in MODES}
+
+#: Offered in the tutor pane during a quiz, in chip order.
+QUESTION_MODES = ("hint", "explain", "why", "simpler", "quiz_me")
+#: Offered while learning a topic.
+TOPIC_MODES = ("teach", "guide", "why", "simpler", "explain_back", "quiz_me")
+
+
+def mode(mode_id: str) -> Mode:
+    try:
+        return MODES_BY_ID[mode_id]
+    except KeyError:
+        raise KeyError(f"unknown tutor mode {mode_id!r}; known: {sorted(MODES_BY_ID)}") from None
+
+
+def topic_block(title: str, body: str, limit: int = 5000) -> str:
+    text = body.strip()[:limit]
+    return f"TOPIC: {title}\n\nSTUDY NOTES (use these facts):\n{text}"
+
+
+def conversation(
+    *,
+    mode_id: str,
+    context: str,
+    cert_name: str,
+    cert_code: str,
+) -> list[dict[str, str]]:
+    """The opening system + context messages for a multi-turn session.
+
+    The task instruction lives in the system message rather than in the first user turn, so it
+    keeps applying as the conversation grows and is not diluted ten turns later.
+    """
+    spec = mode(mode_id)
+    system = (
+        SYSTEM.format(cert_name=cert_name, cert_code=cert_code)
+        + "\n\nTEACHING MODE — follow this for every reply in this conversation:\n"
+        + spec.task
+    )
+    return [
+        {"role": "system", "content": system},
+        {"role": "user", "content": context},
+        {
+            "role": "assistant",
+            "content": "Understood. I have the material and I will stay inside it.",
+        },
     ]
 
 

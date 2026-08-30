@@ -19,6 +19,37 @@ def isolated_dirs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
+def pytest_configure(config: pytest.Config) -> None:
+    config.addinivalue_line(
+        "markers",
+        "llm_internals: exercises ChatClient/server directly; opts out of the no_llm guard.",
+    )
+
+
+@pytest.fixture(autouse=True)
+def no_llm(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test may reach a model or spawn a daemon.
+
+    ``tutor_enabled`` defaults to True now, and the app starts the local server when nothing
+    answers — behaviour we want in a session and never want in a test run. Tests that need a
+    tutor inject a stub into :class:`QuizContext` directly, which bypasses both of these.
+
+    ``@pytest.mark.llm_internals`` opts out, for the tests whose whole subject *is* the client
+    or the server lifecycle. Those stub their own transport.
+    """
+    if request.node.get_closest_marker("llm_internals"):
+        return
+
+    from certdojo.tutor import client, server
+
+    monkeypatch.setattr(client.ChatClient, "available", lambda self: (False, "no LLM in tests"), raising=True)
+
+    def _refuse(*args: object, **kwargs: object) -> None:
+        raise AssertionError("a test tried to start an LLM server")
+
+    monkeypatch.setattr(server, "start", _refuse, raising=True)
+
+
 @pytest.fixture
 def source():
     from certdojo.core.models import License, Source

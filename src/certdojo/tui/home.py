@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 from textual import work
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import VerticalScroll
+from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import Screen
 from textual.widgets import OptionList, Static
 from textual.widgets.option_list import Option
@@ -21,6 +21,7 @@ from certdojo.cli import stats_view
 from certdojo.core.bank import BankError, load_pool
 from certdojo.core.session import SessionConfig, build_session
 from certdojo.store import Repo
+from certdojo.tui.widgets import ActionButton, SettingRow
 
 if TYPE_CHECKING:
     from certdojo.tui.app import CertDojoApp
@@ -40,6 +41,9 @@ class MenuItem:
 
 
 MENU: list[MenuItem] = [
+    MenuItem("l", "Learn", "read it, be taught it, then be tested", "learn"),
+    MenuItem("n", "My plan", "what to study next, ordered by weakness", "plan"),
+    MenuItem("s", "Ask the tutor", "ask anything about the exam", "ask"),
     MenuItem("1", "Practice", "20 mixed questions, instant feedback", "quiz", mode="practice"),
     MenuItem("2", "Practice by domain", "focus on one exam domain", "domains"),
     MenuItem("3", "Mock exam", "65 questions, 90 minutes, scored /1000", "quiz", mode="exam"),
@@ -72,7 +76,10 @@ class HomeScreen(Screen):
             yield Static("", id="summary")
             yield OptionList(*self._options(), id="menu")
             yield Static("", id="notice")
-        yield Static("[dim]↑↓ or a number to choose · enter to start · q to quit[/dim]", id="hint")
+        yield Static(
+            "[dim]↑↓ or a key to choose · enter to start · click anything · q to quit[/dim]",
+            id="hint",
+        )
 
     def _options(self) -> list[Option]:
         return [
@@ -117,6 +124,7 @@ class HomeScreen(Screen):
                     lines.append(f"[yellow]{progress.due} question(s) due for review[/yellow]")
             else:
                 lines.append(f"{pool_size} questions ready · nothing attempted yet")
+            lines.append(self._plan_line())
         else:
             lines.append(f"{pool_size} questions ready")
 
@@ -126,6 +134,21 @@ class HomeScreen(Screen):
         tier = getattr(settings, "tier", "auto")
         self.query_one("#status", Static).update(
             f"certdojo  ·  tier {tier}  ·  voice {voice}  ·  tutor {tutor}"
+        )
+
+    def _plan_line(self) -> str:
+        """Surface the next topic on the menu, so 'what now?' has an answer before you ask."""
+        from certdojo.learn import plan as planning
+
+        plan = planning.load(self.ctx.cert.code, self.ctx.repo)
+        if plan is None or not plan.items:
+            return "[dim]press [bold]l[/bold] to start learning — every topic, taught from the notes[/dim]"
+        nxt = plan.next_up
+        if nxt is None:
+            return f"[green]plan complete — all {len(plan.items)} topics studied[/green]"
+        return (
+            f"[dim]plan: {len(plan.done)}/{len(plan.items)} studied · next up[/dim] "
+            f"[bold]{nxt.title}[/bold] [dim](n)[/dim]"
         )
 
     def notify_line(self, text: str) -> None:
@@ -192,6 +215,21 @@ class HomeScreen(Screen):
         from certdojo.tui.models_screen import ModelsScreen
 
         self.app.push_screen(ModelsScreen(self.ctx))
+
+    def _do_learn(self, item: MenuItem) -> None:
+        from certdojo.tui.learn_screen import LearnScreen
+
+        self.app.push_screen(LearnScreen(self.ctx))
+
+    def _do_plan(self, item: MenuItem) -> None:
+        from certdojo.tui.plan_screen import PlanScreen
+
+        self.app.push_screen(PlanScreen(self.ctx))
+
+    def _do_ask(self, item: MenuItem) -> None:
+        from certdojo.tui.ask_screen import AskScreen
+
+        self.app.push_screen(AskScreen(self.ctx))
 
     # ------------------------------------------------------------------- launch
     def launch(self, **overrides: Any) -> None:
@@ -284,6 +322,7 @@ class StatsScreen(Screen):
         Binding("escape", "back", "back"),
         Binding("q", "back", "back", show=False),
         Binding("enter", "back", "back", show=False),
+        Binding("n", "plan", "my plan", show=False),
     ]
 
     def __init__(self, ctx: Any) -> None:
@@ -294,12 +333,24 @@ class StatsScreen(Screen):
         yield Static("Progress", id="status")
         with VerticalScroll(id="results"):
             yield Static(self._report())
-        yield Static("[dim]escape to go back[/dim]", id="hint")
+        with Horizontal(id="actions"):
+            yield ActionButton("n", "My plan", "plan", id="act-plan")
+            yield ActionButton("esc", "Back", "back", id="act-back")
+        yield Static("[dim]n for your plan · escape to go back[/dim]", id="hint")
 
     def _report(self) -> Any:
         if self.ctx.repo is None:
             return "No progress database."
         return stats_view.full_report(self.ctx.cert.code, self.ctx.repo)
+
+    def on_action_button_pressed(self, event: ActionButton.Pressed) -> None:
+        event.stop()
+        getattr(self, f"action_{event.value}")()
+
+    def action_plan(self) -> None:
+        from certdojo.tui.plan_screen import PlanScreen
+
+        self.app.push_screen(PlanScreen(self.ctx))
 
     def action_back(self) -> None:
         self.app.pop_screen()
@@ -330,18 +381,38 @@ class SettingsScreen(Screen):
 
         self.app.push_screen(ModelsScreen(self.ctx))
 
+    #: (key, label, action) — the same verbs as BINDINGS, one row each, clickable.
+    ROWS = (
+        ("v", "Read questions aloud", "toggle_voice"),
+        ("g", "Use the GPU for voice", "toggle_gpu"),
+        ("e", "Read explanations aloud", "toggle_explanations"),
+        ("t", "Tutor enabled", "toggle_tutor"),
+        ("l", "Local LLM server", "toggle_server"),
+        ("u", "Free VRAM (unload model)", "unload_model"),
+        ("m", "Models", "open_models"),
+        ("s", "Save to .env", "save"),
+    )
+
     def compose(self) -> ComposeResult:
         yield Static("Settings", id="status")
         with VerticalScroll(id="body"):
-            yield Static("", id="settings")
+            yield Static("", id="settings-head")
+            with Vertical(id="settings"):
+                for key, label, action in self.ROWS:
+                    yield SettingRow(key, label, action, id=f"set-{action}")
+            yield Static("", id="settings-foot")
         yield Static(
             "[dim]v voice · g gpu/cpu · e explanations · t tutor · l start/stop llm · "
-            "u free vram · m models · s save · escape back[/dim]",
+            "u free vram · m models · s save · escape back · or click[/dim]",
             id="hint",
         )
 
     def on_mount(self) -> None:
         self.refresh_settings()
+
+    def on_setting_row_pressed(self, event: SettingRow.Pressed) -> None:
+        event.stop()
+        getattr(self, f"action_{event.value}")()
 
     # ------------------------------------------------------------------- state
     def server_status(self, refresh: bool = False) -> Any:
@@ -356,30 +427,31 @@ class SettingsScreen(Screen):
         settings = self.ctx.settings
         state = self.server_status(refresh_server)
         gpu = settings.tts_device in {"auto", "cuda"}
-        rows = [
-            "[bold]Voice[/bold]",
-            _row("v", "Read questions aloud", settings.tts_enabled, f"engine {settings.tts_engine}"),
-            _row("g", "Use the GPU for voice", gpu, f"device {settings.tts_device}"),
-            _row(
-                "e",
-                "Read explanations aloud",
+        loaded = state.loaded_model or "nothing loaded"
+        detail: dict[str, tuple[bool | None, str]] = {
+            "toggle_voice": (settings.tts_enabled, f"engine {settings.tts_engine}"),
+            "toggle_gpu": (gpu, f"device {settings.tts_device}"),
+            "toggle_explanations": (
                 settings.tts_read_explanations,
                 "only applies when voice is on",
             ),
-            "",
-            "[bold]Tutor[/bold]",
-            _row("t", "Tutor enabled", settings.tutor_enabled, settings.tutor_base_url),
-            _row("l", "Local LLM server", state.running, state.describe()),
-            f"  [bold]u[/bold]  {'Free VRAM (unload model)':26} "
-            + (f"[dim]{state.loaded_model}[/dim]" if state.loaded_model else "[dim]nothing loaded[/dim]"),
-            "",
-            f"[dim]tier[/dim]   {settings.tier} · mode {settings.mode}",
-            f"[dim]model[/dim]  {settings.tutor_model}",
-            "",
+            "toggle_tutor": (settings.tutor_enabled, settings.tutor_base_url),
+            "toggle_server": (state.running, state.describe()),
+            "unload_model": (None, loaded),
+            "open_models": (None, "tutor models and voices"),
+            "save": (None, "writes the toggles above"),
+        }
+        for _key, _label, action in self.ROWS:
+            on, note = detail[action]
+            self.query_one(f"#set-{action}", SettingRow).render_state(on, note)
+
+        self.query_one("#settings-head", Static).update("[bold]Voice, tutor and the LLM[/bold]")
+        self.query_one("#settings-foot", Static).update(
+            f"\n[dim]tier[/dim]   {settings.tier} · mode {settings.mode}\n"
+            f"[dim]model[/dim]  {settings.tutor_model}\n\n"
             "[dim]certdojo only stops a server it started itself; anything else is left "
-            "alone. Hardware tiering lives in `certdojo tune`.[/dim]",
-        ]
-        self.query_one("#settings", Static).update("\n".join(rows))
+            "alone. Hardware tiering lives in `certdojo tune`.[/dim]"
+        )
 
     # ----------------------------------------------------------------- actions
     def action_toggle_voice(self) -> None:
@@ -434,9 +506,9 @@ class SettingsScreen(Screen):
         from certdojo.tutor import server
 
         settings = self.ctx.settings
-        cpu_only = settings.mode == "gaming" or settings.tts_device == "cpu"
+        cpu_only = server.preferred_cpu_only(settings)
         try:
-            state = server.start(settings.tutor_base_url, cpu_only=cpu_only)
+            state = server.start(settings.tutor_base_url, cpu_only=cpu_only, num_ctx=settings.tutor_num_ctx)
         except server.ServerError as exc:
             self.app.call_from_thread(self.notify, str(exc), severity="error")
             return
@@ -488,8 +560,3 @@ class SettingsScreen(Screen):
 
 def _flag(value: bool) -> str:
     return "true" if value else "false"
-
-
-def _row(key: str, label: str, state: bool, detail: str) -> str:
-    mark = "[green]on [/green]" if state else "[dim]off[/dim]"
-    return f"  [bold]{key}[/bold]  {label:26} {mark}   [dim]{detail}[/dim]"

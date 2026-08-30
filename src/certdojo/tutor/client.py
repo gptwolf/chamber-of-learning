@@ -7,7 +7,7 @@ that speaks the same shape, with no vendor package in the dependency tree.
 
 from __future__ import annotations
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 
 import httpx
@@ -15,6 +15,73 @@ import httpx
 
 class TutorError(RuntimeError):
     pass
+
+
+_OPEN, _CLOSE = "<think>", "</think>"
+
+
+class _ThinkFilter:
+    """Separates a reasoning model's private thinking from the answer it is streaming.
+
+    Reasoning models emit their scratchpad two different ways and we see both: Ollama puts it
+    in a sibling ``reasoning_content`` field, while llama.cpp and vLLM inline it into the
+    content as ``<think>…</think>``. Left alone the first shows up as a long silence (the
+    field we never read) and the second as the model appearing to mumble to itself before
+    answering. Neither belongs in the transcript, but both are useful as a liveness signal.
+
+    Tags can straddle chunk boundaries, so a partial tag is held back rather than emitted.
+    """
+
+    def __init__(self) -> None:
+        self._buffer = ""
+        self._inside = False
+
+    def feed(self, text: str) -> tuple[str, str]:
+        """Return ``(answer_text, reasoning_text)`` for one delta."""
+        self._buffer += text
+        answer: list[str] = []
+        reasoning: list[str] = []
+        while self._buffer:
+            if self._inside:
+                end = self._buffer.find(_CLOSE)
+                if end == -1:
+                    reasoning.append(self._hold(_CLOSE))
+                    break
+                reasoning.append(self._buffer[:end])
+                self._buffer = self._buffer[end + len(_CLOSE) :]
+                self._inside = False
+                continue
+            start = self._buffer.find(_OPEN)
+            if start == -1:
+                answer.append(self._hold(_OPEN))
+                break
+            answer.append(self._buffer[:start])
+            self._buffer = self._buffer[start + len(_OPEN) :]
+            self._inside = True
+        return "".join(answer), "".join(reasoning)
+
+    def _hold(self, tag: str) -> str:
+        """Emit everything that cannot be the start of ``tag``, keeping the rest buffered."""
+        keep = 0
+        for size in range(min(len(tag) - 1, len(self._buffer)), 0, -1):
+            if self._buffer.endswith(tag[:size]):
+                keep = size
+                break
+        out, self._buffer = self._buffer[: len(self._buffer) - keep], self._buffer[len(self._buffer) - keep :]
+        return out
+
+    def flush(self) -> str:
+        """Whatever is left once the stream ends — a partial tag was never a tag."""
+        out = "" if self._inside else self._buffer
+        self._buffer = ""
+        return out
+
+
+def strip_thinking(text: str) -> str:
+    """Drop a complete ``<think>…</think>`` block from a non-streamed reply."""
+    flt = _ThinkFilter()
+    answer, _ = flt.feed(text)
+    return (answer + flt.flush()).strip()
 
 
 @dataclass
@@ -79,13 +146,26 @@ class ChatClient:
         except ValueError as exc:
             raise TutorError("tutor returned a non-JSON response") from exc
         try:
-            return str(data["choices"][0]["message"]["content"]).strip()
+            return strip_thinking(str(data["choices"][0]["message"]["content"]))
         except (KeyError, IndexError, TypeError) as exc:
             raise TutorError(f"unexpected response shape: {data}") from exc
 
-    def stream(self, messages: list[dict[str, str]]) -> Iterator[str]:
+    def stream(
+        self,
+        messages: list[dict[str, str]],
+        *,
+        on_reasoning: Callable[[str], None] | None = None,
+    ) -> Iterator[str]:
+        """Stream the answer, keeping the model's private reasoning out of it.
+
+        ``on_reasoning`` is called with the scratchpad as it arrives, so the UI can show that
+        the model is working instead of a frozen pane. Reasoning is never yielded: it is not
+        the answer, and letting it into the transcript would feed it back as conversation
+        history on the next turn.
+        """
         import json
 
+        flt = _ThinkFilter()
         try:
             with httpx.stream(
                 "POST",
@@ -102,10 +182,23 @@ class ChatClient:
                     if chunk == "[DONE]":
                         break
                     try:
-                        delta = json.loads(chunk)["choices"][0]["delta"].get("content")
+                        delta = json.loads(chunk)["choices"][0]["delta"]
                     except (ValueError, KeyError, IndexError):
                         continue
-                    if delta:
-                        yield delta
+                    # Ollama's own field, and the name vLLM/llama.cpp use for it.
+                    thought = delta.get("reasoning_content") or delta.get("reasoning")
+                    if thought and on_reasoning is not None:
+                        on_reasoning(str(thought))
+                    content = delta.get("content")
+                    if not content:
+                        continue
+                    answer, inline = flt.feed(str(content))
+                    if inline and on_reasoning is not None:
+                        on_reasoning(inline)
+                    if answer:
+                        yield answer
         except httpx.HTTPError as exc:
             raise TutorError(f"tutor stream failed: {exc}") from exc
+        tail = flt.flush()
+        if tail:
+            yield tail

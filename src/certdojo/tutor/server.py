@@ -19,12 +19,40 @@ import time
 from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 from certdojo import paths
 from certdojo.tune.detect import probe_llm_endpoint
 
 PID_FILE = "ollama.pid"
 LOG_FILE = "ollama.log"
+
+#: True once *this process* has spawned a daemon. The pid file says "some certdojo started
+#: this"; that is the right test for `tutor serve --stop`, but the wrong one for tidying up on
+#: exit — a server you deliberately left running with `certdojo tutor serve` in another
+#: terminal should survive a quiz session ending.
+_STARTED_HERE = False
+
+#: Set by the ``./start`` launcher when *it* brought the server up, via a short-lived
+#: ``certdojo tutor serve``. That process exits immediately, so the app that follows it would
+#: otherwise have no way to know the daemon is its own to clean up.
+OWNED_ENV = "CERTDOJO_TUTOR_OWNED"
+
+
+def started_here() -> bool:
+    """Whether this run is responsible for the daemon, directly or via the launcher."""
+    return _STARTED_HERE or os.environ.get(OWNED_ENV, "") == "1"
+
+
+def disown() -> None:
+    """Give up responsibility for the daemon without stopping it.
+
+    ``certdojo tutor serve`` exists precisely to leave a server running after the command
+    exits, so it must opt out of the exit-time cleanup that every other entry point wants.
+    """
+    global _STARTED_HERE
+    _STARTED_HERE = False
+    os.environ.pop(OWNED_ENV, None)
 
 
 class ServerError(RuntimeError):
@@ -112,10 +140,37 @@ def status(base_url: str = "http://localhost:11434/v1") -> ServerStatus:
     )
 
 
+def preferred_cpu_only(settings: Any) -> bool:
+    """Whether this machine should run the model on the CPU.
+
+    A missing or reserved GPU is a reason to run slower, never a reason to run without a
+    tutor: the model still loads, it just loads into system RAM.
+
+    Only two things put the model on the CPU: Gaming Mode, which reserves the card
+    deliberately, and a machine with no usable GPU at all. Everything else gets the GPU.
+
+    **The voice device is deliberately not consulted.** It used to be — ``tts_device == "cpu"``
+    was read as "the GPU is spoken for" — and it was wrong in the common case: Kokoro is
+    perfectly happy on the CPU, and the tuner parks ``CERTDOJO_TTS_DEVICE=cpu`` in ``.env``
+    even when voice is switched off entirely. That one line exiled a 14B model to the CPU on a
+    machine with 13 GB of idle VRAM: 4.5 tok/s instead of 36-62, so a 250-word lesson took 80
+    seconds to appear and read as a hang. Voice and the tutor pick their devices separately.
+    """
+    if getattr(settings, "mode", "full") == "gaming":
+        return True
+    try:
+        from certdojo.tune.detect import detect
+
+        return not detect(probe_llm=False).has_gpu
+    except Exception:  # detection is best-effort; assume a GPU rather than crippling the model
+        return False
+
+
 def start(
     base_url: str = "http://localhost:11434/v1",
     *,
     cpu_only: bool = False,
+    num_ctx: int = 0,
     timeout_s: float = 20.0,
 ) -> ServerStatus:
     """Spawn ``ollama serve`` detached and wait for the API to answer."""
@@ -140,11 +195,27 @@ def start(
         raise ServerError("ollama is not installed — see https://ollama.com/download")
 
     env = dict(os.environ)
+    if num_ctx > 0:
+        # The OpenAI-compatible shim silently drops `options.num_ctx` from a request — verified
+        # on 0.33.2: `ollama ps` still reported CONTEXT 4096 afterwards. The daemon-level
+        # variable is the only lever that takes effect for /v1 traffic.
+        env["OLLAMA_CONTEXT_LENGTH"] = str(num_ctx)
     if cpu_only:
-        # Two belts: ollama's own layer count, and hiding the device from CUDA entirely.
-        env["OLLAMA_NUM_GPU"] = "0"
-        env["CUDA_VISIBLE_DEVICES"] = ""
-        env["HIP_VISIBLE_DEVICES"] = ""
+        # OLLAMA_LLM_LIBRARY is the only one of these ollama actually honours, and it is the
+        # one that works: the server then reports `inference compute id=cpu library=cpu` and
+        # `ollama ps` shows 100% CPU.
+        #
+        # The two obvious alternatives do not work, verified on ollama 0.33.2:
+        #   OLLAMA_NUM_GPU      is not a server variable at all — it is absent from
+        #                       `ollama serve --help`; num_gpu is a per-request model option.
+        #   CUDA_VISIBLE_DEVICES  ollama runs its own `ollama gpu-discover` pass that finds
+        #                       the card regardless, with the variable set to "" or to "-1".
+        # Both were set here before and the model still loaded 78% onto the GPU.
+        env["OLLAMA_LLM_LIBRARY"] = "cpu"
+        # Kept as belt and braces: harmless, and they do take effect on builds that leave
+        # discovery to the CUDA/ROCm runtime.
+        env["CUDA_VISIBLE_DEVICES"] = "-1"
+        env["HIP_VISIBLE_DEVICES"] = "-1"
 
     log = _log_path()
     log.parent.mkdir(parents=True, exist_ok=True)
@@ -161,6 +232,8 @@ def start(
     except OSError as exc:
         raise ServerError(f"cannot start ollama: {exc}") from exc
 
+    global _STARTED_HERE
+    _STARTED_HERE = True
     _pid_path().parent.mkdir(parents=True, exist_ok=True)
     _pid_path().write_text(str(process.pid), encoding="utf-8")
 
@@ -203,6 +276,28 @@ def stop(base_url: str = "http://localhost:11434/v1", *, timeout_s: float = 10.0
             os.kill(pid, signal.SIGKILL)
     _pid_path().unlink(missing_ok=True)
     return "stopped"
+
+
+def stop_if_ours(base_url: str = "http://localhost:11434/v1") -> str | None:
+    """Shut down a daemon *this process* started. Returns None when there is nothing to do.
+
+    Called when the app exits, so the next launch starts from a clean slate. That matters
+    because the GPU/CPU choice is baked into the daemon's environment at spawn time: a server
+    left running from a GPU session would be silently reused by the next ``--nogpu`` run, and
+    the flag would appear not to work.
+
+    Deliberately narrower than :func:`stop`, which goes by the pid file alone. A server you
+    started on purpose with ``certdojo tutor serve`` is yours, and quitting a quiz should not
+    take it down.
+    """
+    global _STARTED_HERE
+    if not started_here():
+        return None
+    _STARTED_HERE = False
+    os.environ.pop(OWNED_ENV, None)
+    with contextlib.suppress(Exception):  # exiting must never fail because cleanup did
+        return stop(base_url)
+    return None
 
 
 def unload(model: str) -> str:

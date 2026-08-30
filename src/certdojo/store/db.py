@@ -68,6 +68,39 @@ MIGRATIONS: list[str] = [
         PRIMARY KEY (question_id)
     );
     """,
+    # v2 — the study plan, and per-topic lesson progress
+    """
+    CREATE TABLE plans (
+        cert         TEXT PRIMARY KEY,
+        generated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE plan_items (
+        cert           TEXT NOT NULL REFERENCES plans(cert) ON DELETE CASCADE,
+        topic_id       TEXT NOT NULL,
+        title          TEXT NOT NULL,
+        domain         INTEGER NOT NULL,
+        position       INTEGER NOT NULL,
+        status         TEXT NOT NULL DEFAULT 'pending',
+        priority       REAL NOT NULL DEFAULT 0,
+        reason         TEXT NOT NULL DEFAULT '',
+        question_count INTEGER NOT NULL DEFAULT 0,
+        completed_at   TEXT,
+        PRIMARY KEY (cert, topic_id)
+    );
+    CREATE INDEX idx_plan_items_order ON plan_items(cert, position);
+
+    CREATE TABLE lessons (
+        id          INTEGER PRIMARY KEY AUTOINCREMENT,
+        cert        TEXT NOT NULL,
+        topic_id    TEXT NOT NULL,
+        started_at  TEXT NOT NULL,
+        finished_at TEXT,
+        checks      INTEGER NOT NULL DEFAULT 0,
+        correct     INTEGER NOT NULL DEFAULT 0
+    );
+    CREATE INDEX idx_lessons_topic ON lessons(cert, topic_id, started_at DESC);
+    """,
 ]
 
 

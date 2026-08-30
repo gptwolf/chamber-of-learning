@@ -1,0 +1,498 @@
+# Topic map for AWS Certified Cloud Practitioner (CLF-C02).
+#
+# This is the spine of Learn mode: it is the only thing that connects a study note to an exam
+# domain and to the questions that test it. Like profiles.toml, it is data — no code branches
+# on a topic id.
+#
+# Fields
+#   id       stable slug; used by `certdojo learn <id>` and stored in the study plan
+#   title    what the learner sees
+#   domain   CLF-C02 exam domain number (1-4)
+#   notes    study-note filenames under data/notes/clf-c02/
+#   sections optional; heading names within those notes. A heading claims everything nested
+#            under it, so listing an h2 pulls in its h3s. Omit to take the whole file.
+#   keywords matched against question stems and options — this is how a topic finds its
+#            questions, because the vendored banks carry almost no usable tags
+#   tags     matched against Question.tags when a bank does provide them
+#   claims   optional; extra domains this topic may take questions from
+#
+# Question selection is domain + keyword scored. See learn/topics.py.
+#
+# On `claims`: the banks' domain labels are heuristic — most come from banks/classify.py
+# matching keywords rather than from the exam blueprint — so CloudFront pricing turns up
+# under Security and the migration services under Cloud Concepts. Without `claims` those
+# questions belong to no topic at all, which means the material a beginner most needs is
+# the material Learn mode would never teach. `domain` still decides grouping and weighting.
+#
+# Coverage is enforced: tests/test_topics.py fails if any question has no topic, and
+# `certdojo learn coverage` prints the gaps.
+
+# ---------------------------------------------------------------- Domain 1: Cloud Concepts
+
+[[topics]]
+id = "cloud-value"
+title = "Cloud value proposition"
+domain = 1
+claims = [2, 3, 4]
+notes = ["cloud_computing.md"]
+sections = ["What is Cloud Computing?"]
+tags = ["cloud-value", "service-models", "elasticity"]
+keywords = [
+  "capital expense", "operational expense", "capex", "opex", "pay-as-you-go", "pay as you go",
+  "economies of scale", "agility", "elasticity", "elastic", "on-demand", "undifferentiated",
+  "IaaS", "PaaS", "SaaS", "public cloud", "private cloud", "hybrid cloud",
+  "six advantages", "provision capacity", "go global in minutes",
+  # "What is the benefit of the AWS Cloud?" is the single most common shape in these banks.
+  "advantage of the AWS Cloud", "advantages of the AWS Cloud", "benefit of the AWS Cloud",
+  "benefits of the AWS Cloud", "benefits of hosting infrastructure", "benefit of using the AWS Cloud",
+  "advantages of using Cloud Computing", "benefits of using AWS", "financial benefits",
+  "over an on-premises data center", "over traditional on-premises", "traditional data centers",
+  "traditional and virtualized data centers", "free up company IT resources",
+  "workforce productivity", "time to provision", "provision IT resources", "speed and agility",
+  "stop spending money", "stop guessing", "benefit of using an API", "managed service",
+  "AWS-managed service", "value of using third-party software", "common IT tasks",
+  "guess capacity", "capacity requirements", "capacity planning", "speed to market",
+  "upfront capital", "capital expenditure", "upfront commitments", "no upfront",
+  "provision resources on demand", "variable expense", "maintenance of the cloud infrastructure",
+]
+
+[[topics]]
+id = "global-infrastructure"
+title = "Global infrastructure"
+domain = 1
+claims = [2, 3, 4]
+notes = ["cloud_computing.md", "global_infrastructure.md"]
+sections = ["AWS Global Infrastructure", "Why make a global application?", "Amazon Route 53 Overview",
+  "Route 53 Routing Policies", "AWS CloudFront", "AWS Global Accelerator", "AWS Outposts",
+  "AWS WaveLength", "AWS Local Zones", "Global Applications - Summary"]
+tags = ["global-infrastructure", "high-availability"]
+keywords = [
+  "Region", "Availability Zone", "availability zones", "edge location", "Local Zone", "Outposts",
+  "Wavelength", "Global Accelerator", "Route 53", "latency", "data residency", "point of presence",
+  "multi-region", "geographic", "disaster recovery", "fault tolerance", "CloudFront",
+  "content delivery", "CDN", "cache copies of content", "distribute content", "global users",
+  "discrete data centers", "redundant power", "global infrastructure", "second AWS Region",
+  "us-west-1", "us-east-1", "closer to end users", "Anycast", "metropolitan", "business continuity",
+  "replicate data between", "geographically", "lower latency experience", "data sovereignty",
+  "route traffic to the endpoint", "best application performance", "static IP", "failover",
+  "compliance requirements of the region", "service availability in the region",
+]
+
+[[topics]]
+id = "well-architected"
+title = "Well-Architected Framework and design principles"
+domain = 1
+claims = [2, 3, 4]
+notes = ["architecting_and_ecosystem.md"]
+sections = ["Well Architected Framework General Guiding Principles",
+  "AWS Cloud Best Practices - Design Principles", "Well Architected Framework 6 Pillars",
+  "AWS Well-Architected Tool", "AWS Right Sizing"]
+tags = ["well-architected", "caf"]
+keywords = [
+  "Well-Architected", "well architected", "pillar", "operational excellence", "reliability",
+  "performance efficiency", "cost optimization", "sustainability", "design principle",
+  "loosely coupled", "loose coupling", "decoupling", "decouple", "right sizing", "right-sizing",
+  "tightly coupled", "coupled components", "designed to run in the AWS Cloud",
+  "best practice", "best practices", "best-practice", "architectural principle",
+  "design principles", "designing systems on AWS", "Availability Zones", "Availability Zone",
+  "achieve high availability", "provisioned across",
+  "designing cloud applications", "design for failure", "highly available", "high availability",
+  "fault tolerant", "fault tolerance", "scale horizontally", "automate everything",
+  "infrastructure as code", "treating infrastructure as code", "disposable resources",
+  "single point of failure", "increase reliability", "business continuity",
+  "multiple Availability Zones", "across Availability Zones",
+]
+
+[[topics]]
+id = "scalability-elasticity"
+title = "Scalability, elasticity and load balancing"
+domain = 1
+claims = [2, 3, 4]
+notes = ["elb_asg.md"]
+tags = ["elasticity", "high-availability"]
+keywords = [
+  "scalability", "scalable", "scale out", "scale in", "scale up", "vertical scaling",
+  "horizontal scaling", "Auto Scaling", "Auto Scaling Group", "load balancer", "load balancing",
+  "Elastic Load Balancing", "ELB", "Application Load Balancer", "Network Load Balancer",
+  "Gateway Load Balancer", "Classic Load Balancer", "Elastic Load Balancer", "load balancers",
+  "distribute traffic", "distribute incoming",
+  "health check", "elasticity", "adjust as loads change", "adjust capacity", "as demand changes",
+  "compute capacity to adjust", "add or remove capacity", "handle the load", "spiky",
+  "unpredictable traffic", "sudden increase in traffic",
+]
+
+[[topics]]
+id = "migration"
+title = "Migration and the cloud adoption journey"
+domain = 1
+claims = [2, 3, 4]
+notes = ["other_aws_services.md", "s3.md", "databases.md", "architecting_and_ecosystem.md"]
+sections = ["AWS Application Discovery Service", "AWS Application Migration Service (MGN)",
+  "AWS Migration Evaluator", "AWS Migration Hub", "AWS DataSync",
+  "AWS Elastic Disaster Recovery (DRS)", "AWS Snow Family", "AWS OpsHub",
+  "Hybrid Cloud for Storage", "AWS Storage Gateway", "DMS - Database Migration Service",
+  "AWS Cloud Best Practices - Design Principles"]
+tags = ["migration"]
+keywords = [
+  "migrate", "migration", "Migration Hub", "Application Migration Service", "MGN",
+  "Migration Evaluator", "Application Discovery Service", "Database Migration Service", "DMS",
+  "DataSync", "Elastic Disaster Recovery", "Snowball", "Snowcone", "Snowmobile", "Snow Family",
+  "Storage Gateway", "OpsHub", "Cloud Adoption Framework", "CAF", "lift-and-shift",
+  "lift and shift", "rehost", "replatform", "refactor", "repurchase", "retire", "retain",
+  "seven Rs", "on-premises data center to AWS", "limited network bandwidth", "server dependencies",
+  "Total Cost of Ownership", "TCO", "TCO analysis", "hybrid",
+]
+
+# ------------------------------------------------------- Domain 2: Security and Compliance
+
+[[topics]]
+id = "shared-responsibility"
+title = "Shared responsibility model"
+domain = 2
+claims = [1, 3, 4]
+notes = ["cloud_computing.md", "security_compliance.md"]
+sections = ["AWS Shared Responsibility Model"]
+tags = ["shared-responsibility"]
+keywords = [
+  "shared responsibility", "responsibility model", "security of the cloud", "security in the cloud",
+  "customer is responsible", "AWS is responsible", "patch the guest operating system",
+  "guest operating system", "physical security", "hypervisor", "decommission",
+  "user responsible", "users responsible", "becomes the responsibility", "customer's responsibility",
+  "data center access", "physical infrastructure", "physical hardware", "application software updates",
+  "on your behalf", "AWS manages", "AWS handles", "AWS patches",
+]
+
+[[topics]]
+id = "iam"
+title = "Identity and Access Management"
+domain = 2
+claims = [1, 3, 4]
+notes = ["iam.md"]
+tags = ["iam", "least-privilege", "root", "roles"]
+keywords = [
+  "IAM", "identity and access management", "IAM user", "IAM group", "IAM role", "IAM policy",
+  "least privilege", "root user", "root account", "MFA", "multi-factor", "access key",
+  "credential", "permission", "policy document", "principal", "assume a role", "password policy",
+  # How you reach AWS at all lives in iam.md, alongside who is allowed to.
+  "Management Console", "AWS Console", "web based user interface", "web-based user interface",
+  "interact with AWS services", "AWS CLI", "command line interface", "AWS SDK",
+  "software development kit", "programmatic access", "access policies across multiple accounts",
+]
+
+[[topics]]
+id = "advanced-identity"
+title = "Federation and advanced identity"
+domain = 2
+claims = [1, 3, 4]
+notes = ["advanced_identity.md"]
+keywords = [
+  "STS", "Security Token Service", "Cognito", "Active Directory", "AWS Directory Service",
+  "Cloud Directory", "Managed Microsoft AD", "directory service", "AD Connector",
+  "IAM Identity Center", "Single Sign-On", "SSO", "federation", "federated", "identity provider",
+  "SAML", "temporary credentials", "cross-account access",
+]
+
+[[topics]]
+id = "protection-services"
+title = "Threat detection and network protection"
+domain = 2
+claims = [1, 3, 4]
+notes = ["security_compliance.md"]
+sections = ["DDOS Protection on AWS", "AWS Shield", "AWS WAF - Web Application Firewall",
+  "Penetration Testing on AWS Cloud", "AWS GuardDuty", "AWS Inspector", "Amazon Macie",
+  "AWS Security Hub", "Amazon Detective", "AWS Abuse", "IAM Access Analyzer",
+  "Root user privileges", "Summary"]
+tags = ["guardduty", "threat-detection", "shield", "ddos"]
+keywords = [
+  "Shield", "WAF", "web application firewall", "DDoS", "GuardDuty", "Inspector", "Macie",
+  "Security Hub", "Detective", "penetration testing", "Access Analyzer", "threat detection",
+  "malicious", "vulnerability", "personally identifiable", "SQL injection", "cross-site scripting",
+]
+
+[[topics]]
+id = "encryption"
+title = "Encryption and key management"
+domain = 2
+claims = [1, 3, 4]
+notes = ["security_compliance.md"]
+sections = ["Data at rest vs. Data in transit", "AWS KMS (Key Management Service)", "AWS CloudHSM",
+  "Types of Customer Master Keys: CMK", "AWS Certificate Manager (ACM)", "AWS Secrets Manager"]
+tags = ["secrets-manager"]
+keywords = [
+  "KMS", "Key Management Service", "CloudHSM", "encryption", "encrypt", "encryption at rest",
+  "in transit", "customer master key", "CMK", "Certificate Manager", "ACM", "SSL", "TLS",
+  "Secrets Manager", "rotate", "key rotation", "customer managed key", "envelope encryption",
+]
+
+[[topics]]
+id = "compliance-governance"
+title = "Compliance, audit and governance"
+domain = 2
+claims = [1, 3, 4]
+notes = ["security_compliance.md"]
+sections = ["AWS Artifact", "AWS Config"]
+tags = ["compliance", "artifact", "cloudtrail", "audit"]
+keywords = [
+  "Artifact", "compliance", "compliance report", "SOC", "PCI DSS", "HIPAA", "GDPR", "ISO 27001",
+  "audit", "AWS Config", "configuration compliance", "Audit Manager", "governance", "attestation",
+  "CloudTrail", "Trusted Advisor security", "conformance",
+]
+
+[[topics]]
+id = "organizations"
+title = "AWS Organizations and multi-account governance"
+domain = 2
+claims = [1, 3, 4]
+notes = ["account_management_billing_support.md"]
+sections = ["AWS Organizations", "Multi Account Strategies", "Service Control Policies (SCP)",
+  "AWS Control Tower", "AWS Resource Access Manager (AWS RAM)", "AWS Service Catalog",
+  "Account Best Practices - Summary"]
+tags = ["organizations"]
+keywords = [
+  "Organizations", "organizational unit", "service control policy", "SCP", "Control Tower",
+  "landing zone", "management account", "member account", "Resource Access Manager", "RAM",
+  "Service Catalog", "guardrail", "multi-account", "volume discount", "single payment method",
+  "centrally manage", "consolidate", "one bill", "share reserved instances",
+]
+
+# --------------------------------------------- Domain 3: Cloud Technology and Services
+
+[[topics]]
+id = "ec2"
+title = "EC2 and compute purchasing options"
+domain = 3
+claims = [1, 2, 4]
+notes = ["ec2.md"]
+keywords = [
+  "EC2", "instance type", "security group", "key pair", "user data", "On-Demand", "Reserved Instance",
+  "Savings Plan", "Spot Instance", "Dedicated Host", "Dedicated Instance", "Capacity Reservation",
+  "virtual machine", "instance family", "burstable", "port 22", "port 443",
+  "software licensing", "licensing requirements", "physical server", "bring your own license",
+  "BYOL", "socket", "core", "License Manager",
+]
+
+[[topics]]
+id = "ec2-storage"
+title = "Block and file storage"
+domain = 3
+claims = [1, 2, 4]
+notes = ["ec2_storage.md"]
+tags = ["efs", "storage"]
+keywords = [
+  "EBS", "Elastic Block Store", "EBS volume", "snapshot", "EFS", "Elastic File System", "FSx",
+  "instance store", "AMI", "Amazon Machine Image", "Image Builder", "block storage",
+  "file system", "NFS", "provisioned IOPS", "gp3", "shared file storage",
+]
+
+[[topics]]
+id = "s3"
+title = "Amazon S3 and hybrid storage"
+domain = 3
+claims = [1, 2, 4]
+notes = ["s3.md"]
+tags = ["s3", "storage-classes"]
+keywords = [
+  "S3", "bucket", "object storage", "Glacier", "storage class", "Intelligent-Tiering",
+  "lifecycle policy", "versioning", "bucket policy", "block public access", "Snowball", "Snowcone",
+  "Snowmobile", "Snow Family", "Storage Gateway", "cross-region replication", "presigned",
+  "static website", "durability", "eleven nines", "Object Lock",
+]
+
+[[topics]]
+id = "other-compute"
+title = "Containers, serverless and other compute"
+domain = 3
+claims = [1, 2, 4]
+notes = ["other_compute.md"]
+tags = ["lambda", "serverless"]
+keywords = [
+  "Lambda", "serverless", "container", "Docker", "ECS", "Fargate", "ECR", "EKS", "Kubernetes",
+  "API Gateway", "AWS Batch", "Lightsail", "event-driven", "no servers to manage",
+  "cold start", "run code without provisioning", "microservice",
+]
+
+[[topics]]
+id = "databases-analytics"
+title = "Databases and analytics"
+domain = 3
+claims = [1, 2, 4]
+notes = ["databases.md"]
+tags = ["databases", "dynamodb"]
+keywords = [
+  "RDS", "Aurora", "DynamoDB", "ElastiCache", "Redis", "Memcached", "in-memory", "caching layer",
+  "Redshift", "Athena", "QuickSight", "EMR", "Hadoop", "Spark", "big data",
+  "DocumentDB", "Neptune", "QLDB", "Managed Blockchain", "Glue", "Database Migration Service",
+  "DMS", "relational database", "NoSQL", "data warehouse", "read replica", "Multi-AZ",
+  "key-value", "graph database", "ETL", "Kinesis Data Firehose",
+]
+
+[[topics]]
+id = "vpc-networking"
+title = "VPC and networking"
+domain = 3
+claims = [1, 2, 4]
+notes = ["vpc.md"]
+tags = ["networking", "direct-connect"]
+keywords = [
+  "dedicated network connection", "dedicated connection", "consistent and dedicated",
+  "private connection", "bypass the public internet",
+  "VPC", "subnet", "internet gateway", "NAT gateway", "NAT instance", "network ACL", "NACL",
+  "route table", "VPC peering", "VPC endpoint", "PrivateLink", "flow logs", "Direct Connect",
+  "Site-to-Site VPN", "Transit Gateway", "CIDR", "public subnet", "private subnet",
+]
+
+[[topics]]
+id = "deployment"
+title = "Deployment, IaC and developer tools"
+domain = 3
+claims = [1, 2, 4]
+notes = ["deploying.md"]
+tags = ["cloudformation", "iac", "cli", "sdk"]
+keywords = [
+  "CloudFormation", "infrastructure as code", "template", "stack", "CDK", "Elastic Beanstalk",
+  "CodeDeploy", "CodeCommit", "CodeBuild", "CodePipeline", "CodeArtifact", "CodeStar", "Cloud9",
+  "Systems Manager", "SSM", "OpsWorks", "Chef", "Puppet", "CI/CD", "repeatable",
+]
+
+[[topics]]
+id = "monitoring"
+title = "Monitoring, logging and auditing"
+domain = 3
+claims = [1, 2, 4]
+notes = ["cloud_monitoring.md"]
+keywords = [
+  "CloudWatch", "metric", "alarm", "log group", "CloudWatch Logs", "CloudTrail", "X-Ray",
+  "trace requests", "analyze and debug", "distributed application", "performance bottleneck",
+  "troubleshoot", "service map", "latency analysis", "tracking of user requests",
+  "user requests", "application issues", "application performance",
+  "CodeGuru", "Service Health Dashboard", "Personal Health Dashboard", "trace", "EventBridge",
+  "CloudWatch Events", "API call history", "who made the call", "dashboard",
+]
+
+[[topics]]
+id = "integration"
+title = "Application integration and messaging"
+domain = 3
+claims = [1, 2, 4]
+notes = ["cloud_integration.md"]
+tags = ["sqs", "integration"]
+keywords = [
+  "SQS", "Simple Queue Service", "queue", "SNS", "Simple Notification Service", "Kinesis",
+  "Amazon MQ", "decouple", "decoupling", "pub/sub", "publish subscribe", "message queue",
+  "streaming data", "fan-out", "Step Functions", "EventBridge", "asynchronous",
+]
+
+[[topics]]
+id = "machine-learning"
+title = "Machine learning and AI services"
+domain = 3
+claims = [1, 2, 4]
+notes = ["machine_learning.md"]
+keywords = [
+  "Rekognition", "Transcribe", "Polly", "Amazon Translate", "Amazon Lex", "Amazon Connect",
+  "Comprehend", "SageMaker", "Amazon Forecast", "Kendra", "Personalize", "Textract",
+  "machine learning", "chatbot", "speech to text", "text to speech", "image recognition",
+  "natural language", "deep learning", "inference", "training data",
+  "supervised learning", "unsupervised learning", "clustering", "classification model",
+  "regression", "neural network", "model training", "artificial intelligence",
+]
+
+[[topics]]
+id = "other-services"
+title = "Migration, end-user and other services"
+domain = 3
+claims = [1, 2, 4]
+notes = ["other_aws_services.md"]
+keywords = [
+  "WorkSpaces", "AppStream", "IoT Core", "Elastic Transcoder", "AppSync", "Amplify", "Device Farm",
+  "AWS Backup", "Elastic Disaster Recovery", "DataSync", "Application Discovery",
+  "Application Migration Service", "Migration Evaluator", "Migration Hub", "Fault Injection",
+  "Ground Station", "Pinpoint", "virtual desktop", "Step Functions",
+]
+
+# ------------------------------------------ Domain 4: Billing, Pricing, and Support
+
+[[topics]]
+id = "pricing-models"
+title = "Pricing models"
+domain = 4
+claims = [1, 2, 3]
+notes = ["account_management_billing_support.md"]
+sections = ["Pricing Models in AWS", "Compute Pricing", "Storage Pricing", "Database Pricing - RDS",
+  "Content Delivery - CloudFront", "Networking Costs in AWS per GB - Simplified", "Savings Plan",
+  "AWS Compute Optimizer"]
+tags = ["pricing", "savings-plans", "spot", "free-tier"]
+keywords = [
+  "pricing model", "free tier", "On-Demand", "Reserved Instance", "Savings Plan", "Spot Instance",
+  "data transfer", "ingress", "egress", "per second billing", "Compute Optimizer",
+  "pay for what you use", "partial upfront", "all upfront", "one-year term",
+  "three-year term", "lowest cost", "reduce cost", "discount", "committed usage",
+  # TCO is a pricing conversation, and the banks file it under every domain there is.
+  "Total Cost of Ownership", "TCO", "expenses must be considered", "labor costs",
+  "power and cooling", "data center costs", "rack", "server administration costs",
+  "operational expense", "capital expense", "capex", "opex",
+  # "which factors affect the cost of X" is a whole genre in these banks.
+  "how you are charged", "charged when using", "charged for", "affect how much",
+  "estimating the costs", "factor when estimating", "factors affect", "may reduce",
+  "reduce Amazon", "billed", "billing", "priced", "per GB", "per hour", "per request",
+  "number of requests", "traffic distribution", "data transfer out", "storage class",
+]
+
+[[topics]]
+id = "billing-tools"
+title = "Billing and cost management tools"
+domain = 4
+claims = [1, 2, 3]
+notes = ["account_management_billing_support.md"]
+sections = ["AWS Organization - Consolidated Billing", "Billing and Costing Tools",
+  "AWS Pricing Calculator", "Cost Allocation Tags", "Tagging and Resource Groups",
+  "Cost and Usage Reports", "Cost Explorer", "Billing Alarms in CloudWatch", "AWS Budgets",
+  "AWS Cost Anomaly Detection", "AWS Service Quotas", "Billing and Costing Tools - Summary"]
+tags = ["billing", "cost-explorer", "budgets", "tagging"]
+keywords = [
+  "Cost Explorer", "Budgets", "Cost and Usage Report", "Pricing Calculator", "cost allocation tag",
+  "consolidated billing", "billing alarm", "Cost Anomaly Detection", "Service Quotas",
+  "volume discount", "forecast spend", "Billing Dashboard", "resource group", "chargeback",
+  "Simple Monthly Calculator", "TCO Calculator", "estimating costs", "estimate costs",
+  "estimated monthly bill", "monthly bill", "tagging strategy", "tagging", "tag",
+  "categorize, manage and filter", "isolate the costs", "view the AWS costs",
+  "avoid unexpected charges", "reduce your AWS monthly costs", "reduce its Total Cost of Ownership",
+]
+
+[[topics]]
+id = "support-plans"
+title = "Support plans and Trusted Advisor"
+domain = 4
+claims = [1, 2, 3]
+notes = ["account_management_billing_support.md"]
+sections = ["Trusted Advisor", "Trusted Advisor - Support Plans", "AWS Basic Support Plan",
+  "AWS Developer Support Plan", "AWS Business Support Plan (24/7)",
+  "AWS Enterprise On-Ramp Support Plan (24/7)", "AWS Enterprise Support Plan (24/7)"]
+tags = ["support-plans", "trusted-advisor"]
+keywords = [
+  "support plan", "Basic Support", "Developer Support", "Business Support", "Enterprise Support",
+  "Enterprise On-Ramp", "Technical Account Manager", "TAM", "Trusted Advisor", "response time",
+  "Concierge", "Infrastructure Event Management", "24/7", "severity", "support case",
+  "AWS Professional Services", "AWS Partner Network", "Knowledge Center", "re:Post",
+  "provides recommendations", "service limits", "service quotas check", "cost optimization check",
+  "performance, security", "security, fault tolerance",
+]
+
+[[topics]]
+id = "ecosystem"
+title = "AWS Marketplace, partners and training"
+domain = 4
+claims = [1, 2, 3]
+notes = ["architecting_and_ecosystem.md"]
+sections = ["AWS Ecosystem - Free Resources", "AWS Marketplace"]
+keywords = [
+  "Marketplace", "independent software vendor", "ISV", "third-party software", "software listings",
+  "find, test, buy", "find, buy", "software solutions", "buy third-party", "curated catalog",
+  "AWS Partner Network", "APN", "consulting partner", "technology partner",
+  "AWS Professional Services", "AWS Training", "instructor-led", "certification",
+  "learn about security in the cloud", "classroom", "digital training", "self-paced",
+  "training and certification", "AWS Skill Builder",
+  "AWS Well-Architected Tool", "whitepaper", "AWS Knowledge Center", "AWS Support Center",
+  "Solutions Architect", "AWS Solutions Library", "Quick Start", "deploy popular technologies",
+  "rapidly deploy a popular IT solution", "immediately start using",
+]

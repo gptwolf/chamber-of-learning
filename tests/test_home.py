@@ -150,12 +150,54 @@ async def test_quit_exits():
     assert app.is_running is False
 
 
+async def test_quitting_releases_an_llm_this_run_started(monkeypatch):
+    """The device is fixed when the daemon spawns, so leaving ours up strands the next run."""
+    from certdojo.tui.app import run_menu
+    from certdojo.tutor import server
+
+    released = []
+    monkeypatch.setattr(server, "stop_if_ours", lambda base: released.append(base))
+    monkeypatch.setattr(CertDojoApp, "run", lambda self: None)
+    settings = Settings(tutor_enabled=False, tutor_base_url="http://llm.test/v1")
+    run_menu(settings, get_cert("clf-c02"), Repo())
+    assert released == ["http://llm.test/v1"]
+
+
+async def test_a_crash_still_releases_the_llm(monkeypatch):
+    from certdojo.tui.app import run_menu
+    from certdojo.tutor import server
+
+    released = []
+    monkeypatch.setattr(server, "stop_if_ours", lambda base: released.append(base))
+
+    def boom(self):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(CertDojoApp, "run", boom)
+    with pytest.raises(KeyboardInterrupt):
+        run_menu(Settings(tutor_enabled=False), get_cert("clf-c02"), Repo())
+    assert released, "the exit path must release the server even on ctrl-c"
+
+
+async def test_keep_alive_leaves_the_llm_running(monkeypatch):
+    from certdojo.tui.app import run_menu
+    from certdojo.tutor import server
+
+    def explode(base):
+        raise AssertionError("keep-alive means keep-alive")
+
+    monkeypatch.setattr(server, "stop_if_ours", explode)
+    monkeypatch.setattr(CertDojoApp, "run", lambda self: None)
+    run_menu(Settings(tutor_enabled=False, tutor_keep_alive=True), get_cert("clf-c02"), Repo())
+
+
 async def test_settings_screen_shows_llm_controls():
     app, _ = _menu_app()
     async with app.run_test() as pilot:
         await pilot.press("9")
         await pilot.pause()
-        body = text_of(app, "#settings")
+        # Each toggle is now its own clickable row rather than one rendered blob.
+        body = "\n".join(str(row.content) for row in app.screen.query(".setting"))
         assert "Local LLM server" in body
         assert "Use the GPU for voice" in body
         assert "Free VRAM" in body
